@@ -1,0 +1,91 @@
+# ============================================================================
+#                    ☁️ LIFECYCLE INGRESS
+#                    GKE Ingress with Cloud Load Balancer
+# ============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lifecycle-ingress
+  namespace: lifecycle
+  labels:
+    app.kubernetes.io/name: lifecycle
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: "lifecycle-ip"
+    networking.gke.io/managed-certificates: "lifecycle-cert"
+    # Cloud Armor security policy (create separately)
+    networking.gke.io/v1beta1.FrontendConfig: "lifecycle-frontend-config"
+spec:
+  rules:
+    - host: api.lifecycle.tr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lifecycle-core-service
+                port:
+                  number: 80
+    - host: app.lifecycle.tr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lifecycle-web-service
+                port:
+                  number: 80
+---
+# Managed SSL Certificate
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: lifecycle-cert
+  namespace: lifecycle
+spec:
+  domains:
+    - api.lifecycle.tr
+    - app.lifecycle.tr
+---
+# Frontend Config for HTTPS redirect and security
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: lifecycle-frontend-config
+  namespace: lifecycle
+spec:
+  redirectToHttps:
+    enabled: true
+    responseCodeName: MOVED_PERMANENTLY_DEFAULT
+  sslPolicy: lifecycle-ssl-policy
+---
+# Backend Config for health checks and timeouts
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: lifecycle-backend-config
+  namespace: lifecycle
+spec:
+  timeoutSec: 60
+  connectionDraining:
+    drainingTimeoutSec: 30
+  healthCheck:
+    checkIntervalSec: 10
+    timeoutSec: 5
+    healthyThreshold: 2
+    unhealthyThreshold: 3
+    type: HTTP
+    requestPath: /health
+    port: 8000
+  # Cloud Armor security policy
+  securityPolicy:
+    name: lifecycle-security-policy
+  # Enable Cloud CDN for static assets
+  cdn:
+    enabled: false  # Enable for frontend
+    cachePolicy:
+      includeHost: true
+      includeProtocol: true
+      includeQueryString: false

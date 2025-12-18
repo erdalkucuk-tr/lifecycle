@@ -1,0 +1,40 @@
+# ============================================================================
+#                    ☁️ LIFECYCLE CONFIGMAP
+#                    Non-sensitive Configuration
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lifecycle-config
+  namespace: lifecycle
+  labels:
+    app.kubernetes.io/name: lifecycle
+data:
+  # Trading Configuration
+  TRADING_SYMBOLS: "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,DOGEUSDT"
+  DEFAULT_TIMEFRAME: "1h"
+  MAX_SYMBOLS_PER_USER: "50"
+  
+  # Risk Management
+  MAX_DAILY_LOSS_USD: "500"
+  MAX_ORDER_VALUE_USD: "10000"
+  DEFAULT_TRAILING_STOP_PCT: "0.02"
+  
+  # Service URLs (internal)
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  POSTGRES_HOST: "postgres-service"
+  POSTGRES_PORT: "5432"
+  
+  # Feature Flags
+  MOCK_MODE: "false"
+  ENABLE_TELEGRAM: "true"
+  ENABLE_AI_ANALYSIS: "true"
+  ENABLE_TRAILING_STOPS: "true"
+  
+  # Logging
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  
+  # CORS (update for your domain)
+  CORS_ORIGINS: "https://lifecycle.tr,https://app.lifecycle.tr"

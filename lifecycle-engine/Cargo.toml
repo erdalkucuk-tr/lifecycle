@@ -1,0 +1,48 @@
+[package]
+name = "lifecycle-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Async Runtime
+tokio = { version = "1.32", features = ["full"] }
+
+# Serialization (JSON)
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# HTTP Client (Binance API)
+reqwest = { version = "0.11", features = ["json", "rustls-tls"] }
+
+# WebSocket (Real-time Market Data)
+tokio-tungstenite = { version = "0.20", features = ["native-tls"] }
+futures-util = "0.3" # Required for stream handling
+
+# Redis (Pub/Sub)
+redis = { version = "0.23", features = ["tokio-comp"] }
+
+# Config & Environment
+dotenvy = "0.15"
+
+# Logging & Tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Error Handling
+anyhow = "1.0"
+
+# Cryptography (API Signing)
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+
+# UUID
+uuid = { version = "1.7", features = ["v4", "fast-rng", "macro-diagnostics"] }
+
+# Utilities
+url = "2.5"
+lazy_static = "1.4"  # Thread-safe static variables for risk metrics
+

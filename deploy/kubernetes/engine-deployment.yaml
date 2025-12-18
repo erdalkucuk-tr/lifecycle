@@ -1,0 +1,141 @@
+# ============================================================================
+#                    ☁️ LIFECYCLE-ENGINE DEPLOYMENT
+#                    Rust Execution Engine Service
+# ============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lifecycle-engine
+  namespace: lifecycle
+  labels:
+    app.kubernetes.io/name: lifecycle
+    app.kubernetes.io/component: engine
+spec:
+  # Engine is stateful for WebSocket connections - single replica recommended
+  # or use sticky sessions with multiple replicas
+  replicas: 1
+  strategy:
+    type: Recreate  # Avoid split-brain for trading operations
+  selector:
+    matchLabels:
+      app: lifecycle-engine
+  template:
+    metadata:
+      labels:
+        app: lifecycle-engine
+        app.kubernetes.io/name: lifecycle
+        app.kubernetes.io/component: engine
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      serviceAccountName: lifecycle-engine-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      # Prioritize scheduling - engine is critical
+      priorityClassName: high-priority
+      containers:
+        - name: engine
+          image: gcr.io/YOUR_PROJECT_ID/lifecycle-engine:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9090
+              protocol: TCP
+              name: metrics
+          envFrom:
+            - configMapRef:
+                name: lifecycle-config
+            - secretRef:
+                name: lifecycle-secrets
+          env:
+            - name: RUST_LOG
+              value: "info,lifecycle_engine=debug"
+            - name: RUST_BACKTRACE
+              value: "1"
+            - name: REDIS_URL
+              value: "redis://redis-service:6379"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "256Mi"
+            limits:
+              cpu: "2000m"
+              memory: "1Gi"
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep lifecycle-engine"
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - "pgrep lifecycle-engine"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      # Keep engine on same node for consistent latency
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: cloud.google.com/machine-family
+                    operator: In
+                    values:
+                      - c2  # Compute-optimized for low latency
+      terminationGracePeriodSeconds: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lifecycle-engine-service
+  namespace: lifecycle
+  labels:
+    app.kubernetes.io/name: lifecycle
+    app.kubernetes.io/component: engine
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9090
+      targetPort: 9090
+      protocol: TCP
+      name: metrics
+  selector:
+    app: lifecycle-engine
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lifecycle-engine-sa
+  namespace: lifecycle
+  annotations:
+    iam.gke.io/gcp-service-account: lifecycle-engine@YOUR_PROJECT_ID.iam.gserviceaccount.com
+---
+# Priority Class for Engine
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000
+globalDefault: false
+description: "High priority for trading engine"

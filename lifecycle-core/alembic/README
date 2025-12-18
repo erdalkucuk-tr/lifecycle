@@ -1,0 +1,83 @@
+# Lifecycle Core Database Migrations
+
+This directory contains Alembic database migrations for the Lifecycle Core application.
+
+## Directory Structure
+
+```
+alembic/
+├── env.py              # Alembic environment configuration
+├── script.py.mako      # Template for new migration files
+├── versions/           # Migration scripts directory
+│   └── *.py           # Individual migration files
+└── README              # This file
+```
+
+## Usage
+
+### Create a new migration (auto-generate from model changes)
+```bash
+cd lifecycle-core
+alembic revision --autogenerate -m "description of changes"
+```
+
+### Create an empty migration (for manual SQL)
+```bash
+cd lifecycle-core
+alembic revision -m "description of changes"
+```
+
+### Apply all pending migrations
+```bash
+cd lifecycle-core
+alembic upgrade head
+```
+
+### Rollback one migration
+```bash
+cd lifecycle-core
+alembic downgrade -1
+```
+
+### Rollback to a specific revision
+```bash
+cd lifecycle-core
+alembic downgrade <revision_id>
+```
+
+### Show current revision
+```bash
+cd lifecycle-core
+alembic current
+```
+
+### Show migration history
+```bash
+cd lifecycle-core
+alembic history
+```
+
+### Show pending migrations
+```bash
+cd lifecycle-core
+alembic history --indicate-current
+```
+
+## Environment Variables
+
+The migrations use the `DATABASE_URL` environment variable to connect to the database.
+The URL should be in the format:
+```
+postgresql+asyncpg://user:password@host:port/database
+```
+
+Note: Alembic automatically converts the async URL to sync for migrations.
+
+## Best Practices
+
+1. Always review auto-generated migrations before applying
+2. Test migrations on a development database first
+3. Include both upgrade() and downgrade() functions
+4. Use descriptive migration messages
+5. Keep migrations small and focused
+6. Never modify migrations that have been applied to production
