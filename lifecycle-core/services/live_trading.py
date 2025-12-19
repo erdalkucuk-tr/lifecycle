@@ -303,6 +303,9 @@ class LiveTradingService:
             if "error" in result:
                 return TradeResult(success=False, error=result["error"], mode="PAPER")
             
+            # Persist to database
+            await engine.persist()
+            
             return TradeResult(
                 success=True,
                 order_id=result.get("order_id"),
@@ -441,6 +444,9 @@ class LiveTradingService:
                 
                 if "error" in result:
                     return TradeResult(success=False, error=result["error"], mode="PAPER")
+                
+                # Persist to database
+                await engine.persist()
                 
                 return TradeResult(
                     success=True,
