@@ -1,4 +1,7 @@
-# 🚀 Lifecycle Scalping AI - Complete Trading Platform
+# 🚀# Lifecycle Scalping AI
+**Last Updated:** 2025-12-19
+
+## 🚀 Project Overview Trading Platform
 
 ## 📋 Table of Contents
 - [Overview](#overview)
