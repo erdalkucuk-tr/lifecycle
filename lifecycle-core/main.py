@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -56,10 +55,11 @@ async def lifespan(app: FastAPI):
     logger.info(f"   -> Log Level: {LOG_LEVEL}")
     
     # Run database migrations first (Requirement 9.1)
-    from services.migration_service import run_migrations_on_startup
+    # DISABLED FOR DEBUGGING STARTUP CRASH
+    # from services.migration_service import run_migrations_on_startup
     try:
-        await run_migrations_on_startup()
-        logger.info("✅ Database migrations completed")
+        # await run_migrations_on_startup()
+        logger.info("✅ Database migrations SKIPPED (DEBUG MODE)")
     except Exception as e:
         logger.error(f"❌ Migration failed: {e}")
         # Continue with init_db as fallback for development
@@ -236,10 +236,9 @@ try:
 except ImportError as e:
     logger.warning(f"⚠️ Billing module not loaded: {e}")
 
-i f   _ _ n a m e _ _   = =   " _ _ m a i n _ _ " :  
-         i m p o r t   u v i c o r n  
-         #   U s e   e n v i r o n m e n t   v a r i a b l e s   f o r   h o s t / p o r t   i f   a v a i l a b l e  
-         h o s t   =   o s . g e t e n v ( " H O S T " ,   " 0 . 0 . 0 . 0 " )  
-         p o r t   =   i n t ( o s . g e t e n v ( " P O R T " ,   " 8 0 0 0 " ) )  
-         u v i c o r n . r u n ( " m a i n : a p p " ,   h o s t = h o s t ,   p o r t = p o r t ,   r e l o a d = F a l s e ,   l o g _ l e v e l = " d e b u g " )  
- 
+if __name__ == "__main__":
+    import uvicorn
+    # Use environment variables for host/port if available
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("main:app", host=host, port=port, reload=False, log_level="debug")
