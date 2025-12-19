@@ -9,9 +9,9 @@ pydantic==2.5.3
 pydantic-settings==2.1.0
 
 # Data Analysis & Financial Logic
-pandas
-numpy
-ta
+# pandas
+# numpy
+# ta
 
 # Database & Storage
 redis==5.0.1
@@ -21,7 +21,7 @@ sqlalchemy==2.0.25
 
 # Networking & APIs
 httpx==0.26.0
-ccxt==4.2.14
+# ccxt==4.2.14
 
 # Environment Management
 python-dotenv==1.0.1
