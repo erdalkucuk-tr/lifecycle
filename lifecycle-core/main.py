@@ -68,9 +68,12 @@ async def lifespan(app: FastAPI):
         logger.info("✅ Database initialized (fallback)")
     
     # Initialize database (creates tables if they don't exist - development fallback)
-    await init_db()
-    logger.info("✅ Database initialized")
-    
+    try:
+        await init_db()
+        logger.info("✅ Database initialized")
+    except Exception as e:
+        logger.error(f"❌ Database initialization failed: {e}")
+
     # Initialize/Repair SuperAdmin
     from routers.auth import init_default_superadmin
     try:
@@ -78,29 +81,37 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Failed to init SuperAdmin: {e}")
     
-    # Clean Start: Clear old analysis logs from previous sessions
-    # DISABLED: Keep logs across restarts for debugging
-    # from services.admin_utils import clear_analysis_logs
-    # try:
-    #     await clear_analysis_logs()
-    #     logger.info("🧹 Analysis logs cleared on startup")
-    # except Exception as e:
-    #     logger.warning(f"⚠️ Failed to clear logs on startup: {e}")
     logger.info("📋 Keeping existing analysis logs (startup clear disabled)")
 
-    global redis_client
-    redis_client = aioredis.from_url(REDIS_URL, decode_responses=True)
-    app.state.redis = redis_client
-    logger.info("✅ Redis connected")
+    try:
+        global redis_client
+        redis_client = aioredis.from_url(REDIS_URL, decode_responses=True)
+        app.state.redis = redis_client
+        # Verify Redis connection
+        await redis_client.ping()
+        logger.info("✅ Redis connected")
+    except Exception as e:
+        logger.error(f"❌ Redis connection failed: {e}")
+        app.state.redis = None
     
     # Start Ledger Listener (Background Task)
-    app.state.ledger_task = asyncio.create_task(start_ledger_listener(REDIS_URL))
-    logger.info("✅ Ledger listener started")
+    try:
+        app.state.ledger_task = asyncio.create_task(start_ledger_listener(REDIS_URL))
+        logger.info("✅ Ledger listener started")
+    except Exception as e:
+        logger.error(f"❌ Failed to start Ledger Listener: {e}")
     
     # Start Central Scheduler (Background Task)
-    from services.scheduler import start_scheduler_service
-    app.state.scheduler_task = asyncio.create_task(start_scheduler_service(redis_client))
-    logger.info("✅ Central Scheduler started")
+    try:
+        from services.scheduler import start_scheduler_service
+        # Only start scheduler if Redis is available
+        if app.state.redis:
+            app.state.scheduler_task = asyncio.create_task(start_scheduler_service(redis_client))
+            logger.info("✅ Central Scheduler started")
+        else:
+            logger.warning("⚠️ Scheduler skipped due to missing Redis connection")
+    except Exception as e:
+        logger.error(f"❌ Failed to start Scheduler: {e}")
     
     # Initialize Global HTTP Client for WebSockets
     from routers.ws_endpoint import init_http_client
