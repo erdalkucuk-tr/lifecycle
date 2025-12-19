@@ -41,6 +41,7 @@ LOG_FORMAT = os.getenv("LOG_FORMAT", "text")
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
 TELEGRAM_API_URL = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
 BINANCE_API_BASE = "https://api.binance.com/api/v3"
+EXECUTOR_URL = os.getenv("EXECUTOR_URL", "http://lifecycle-executor:8080")
 
 # =============================================================================
 # REDIS CHANNELS

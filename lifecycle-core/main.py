@@ -107,11 +107,30 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         log_event("ERROR", "❌ HTTP Client init failed", e)
 
+    # 7. Executor Client Check (optional - may not be deployed)
+    try:
+        from services.executor_client import get_executor_client
+        executor = get_executor_client()
+        if await executor.is_available():
+            log_event("INFO", "✅ Rust Executor connected.")
+        else:
+            log_event("WARNING", "⚠️ Rust Executor not available (optional).")
+    except Exception as e:
+        log_event("WARNING", f"⚠️ Executor check skipped: {e}")
+
     log_event("INFO", "⚡ System Ready")
     yield
     
     # Shutdown logic
     log_event("INFO", "🛑 Shutting down...")
+    
+    # Close executor client
+    try:
+        from services.executor_client import close_executor_client
+        await close_executor_client()
+    except Exception:
+        pass
+    
     if redis_client:
         await redis_client.close()
 
