@@ -152,7 +152,7 @@ app = FastAPI(
 # 1. CORS (first to handle preflight requests properly)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://app.lifecycle.tr", "http://localhost", "http://127.0.0.1:3000", "http://localhost:8000"],
+    allow_origins=["http://localhost:3000", "https://lifecycle.tr", "https://app.lifecycle.tr", "http://localhost", "http://127.0.0.1:3000", "http://localhost:8000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
