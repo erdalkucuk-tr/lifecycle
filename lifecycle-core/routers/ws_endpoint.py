@@ -302,6 +302,12 @@ async def handle_command(conn: WebSocketConnection, command: str, data: dict) ->
     elif command == "UNSUBSCRIBE":
         return await handle_unsubscribe(conn, data)
     
+    # Rust Executor
+    elif command == "GET_EXECUTOR_STATUS":
+        return await handle_get_executor_status(conn, data)
+    elif command == "EXECUTE_VIA_RUST":
+        return await handle_execute_via_rust(conn, data)
+    
     # Fallback to old endpoint for other commands
     else:
         raise ValueError(f"Unknown command: {command}")
@@ -798,3 +804,90 @@ async def handle_chat_message(conn: WebSocketConnection, data: dict) -> dict:
         return {"response": "Üzgünüm, şu an bağlantıda bir sorun var. Lütfen tekrar deneyin."}
     
     return {"response": response}
+
+
+# ============== RUST EXECUTOR HANDLERS ==============
+
+async def handle_get_executor_status(conn: WebSocketConnection, data: dict) -> dict:
+    """Handle GET_EXECUTOR_STATUS command - Check Rust executor health"""
+    from services.executor_client import get_executor_client
+    
+    executor = get_executor_client()
+    health = await executor.health_check()
+    
+    is_available = health.get("status") == "healthy"
+    
+    return {
+        "available": is_available,
+        "status": health.get("status", "unknown"),
+        "uptime_seconds": health.get("uptime_seconds", 0),
+        "orders_processed": health.get("orders_processed", 0),
+        "avg_latency_ms": health.get("avg_latency_ms", 0),
+        "error": health.get("error") if not is_available else None
+    }
+
+
+async def handle_execute_via_rust(conn: WebSocketConnection, data: dict) -> dict:
+    """Handle EXECUTE_VIA_RUST command - Execute order via Rust executor for low latency"""
+    from services.executor_client import get_executor_client
+    from decimal import Decimal
+    
+    if not conn.user_email:
+        raise ValueError("Authentication required")
+    
+    # Validate required fields
+    symbol = data.get("symbol")
+    side = data.get("side")
+    order_type = data.get("order_type", "MARKET")
+    quantity = data.get("quantity")
+    price = data.get("price")
+    
+    if not symbol or not side or not quantity:
+        raise ValueError("symbol, side, and quantity are required")
+    
+    executor = get_executor_client()
+    
+    # Check if executor is available
+    if not await executor.is_available():
+        # Fallback to paper trading
+        logger.warning("Rust executor not available, falling back to paper trading")
+        from services.paper_trading import get_paper_engine
+        engine = get_paper_engine(conn.user_email)
+        result = engine.place_order(
+            symbol=symbol,
+            side=side,
+            quantity=float(quantity),
+            price=float(price) if price else 0,
+            order_type=order_type
+        )
+        result["executed_via"] = "paper_trading"
+        return result
+    
+    # Execute via Rust
+    result = await executor.execute_order(
+        symbol=symbol,
+        side=side,
+        order_type=order_type,
+        quantity=Decimal(str(quantity)),
+        price=Decimal(str(price)) if price else None
+    )
+    
+    if "error" in result:
+        raise ValueError(result["error"])
+    
+    result["executed_via"] = "rust_executor"
+    
+    # Broadcast position update
+    await conn.send_json({
+        "type": "POSITION_UPDATE",
+        "data": {
+            "user_id": conn.user_email,
+            "symbol": symbol,
+            "side": side,
+            "quantity": float(quantity),
+            "executed_via": "rust"
+        }
+    })
+    
+    return result
+

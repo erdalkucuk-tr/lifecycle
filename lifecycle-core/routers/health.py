@@ -129,6 +129,22 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)):
     except Exception as e:
         timescale_status = f"error: {str(e)[:50]}"
     
+    # Rust Executor check
+    executor_status = "unknown"
+    executor_latency_ms = None
+    try:
+        from services.executor_client import get_executor_client
+        executor = get_executor_client()
+        start = time.perf_counter()
+        health = await executor.health_check()
+        executor_latency_ms = round((time.perf_counter() - start) * 1000, 2)
+        if health.get("status") == "healthy":
+            executor_status = "healthy"
+        else:
+            executor_status = f"unavailable: {health.get('error', 'not running')}"
+    except Exception as e:
+        executor_status = f"not configured: {str(e)[:30]}"
+    
     return {
         "status": "healthy" if db_status == "healthy" and redis_status == "healthy" else "degraded",
         "service": {
@@ -161,6 +177,11 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)):
             },
             "timescaledb": {
                 "status": timescale_status
+            },
+            "rust_executor": {
+                "status": executor_status,
+                "latency_ms": executor_latency_ms,
+                "optional": True
             }
         },
         "timestamp": datetime.utcnow().isoformat()
