@@ -1,0 +1,16 @@
+# Lifecycle.AI Robots.txt
+# Only landing page is accessible to search engines
+
+User-agent: *
+Allow: /$
+Allow: /landing
+Allow: /register
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /login
+Disallow: /pending
+Disallow: /api/
+Disallow: /ws/
+
+# Sitemap
+Sitemap: https://lifecycle.tr/sitemap.xml
