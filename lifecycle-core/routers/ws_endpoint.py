@@ -129,8 +129,19 @@ async def websocket_v2_endpoint(
                         # 1. MARKET DATA (Filter by Subscription)
                         if msg_type == "MARKET_TICK":
                             symbol = parsed.get("data", {}).get("symbol")
+                            price = parsed.get("data", {}).get("price")
                             if symbol:
                                 symbol_upper = symbol.upper()
+                                
+                                # ✅ CRITICAL: Update all paper engines for SL/TP checks
+                                if price:
+                                    try:
+                                        from services.paper_trading import _engines
+                                        for engine in _engines.values():
+                                            engine.update_price(symbol_upper, float(price))
+                                    except Exception as e:
+                                        logger.debug(f"Price update error: {e}")
+                                
                                 # Check uppercase vs uppercase
                                 if symbol_upper in conn.subscribed_symbols:
                                     await conn.send_json(parsed)
