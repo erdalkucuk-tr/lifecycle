@@ -536,43 +536,82 @@ async def handle_create_auto_invest_bot(conn: WebSocketConnection, data: dict) -
 # ============== TRADING HANDLERS ==============
 
 async def handle_open_position(conn: WebSocketConnection, data: dict) -> dict:
-    """Handle OPEN_POSITION command"""
-    from services.paper_trading import get_paper_engine
+    """Handle OPEN_POSITION command - supports both paper and live trading"""
+    from services.live_trading import get_live_trading_service
+    from database import get_db_context
     
     if not conn.user_email:
         raise ValueError("Authentication required")
     
-    engine = get_paper_engine(conn.user_email)
-    result = engine.place_order(
-        symbol=data.get("symbol"),
-        side=data.get("side"),
-        quantity=float(data.get("quantity", 0)),
-        price=data.get("price")
-    )
+    symbol = data.get("symbol")
+    side = data.get("side")
+    quantity = float(data.get("quantity", 0))
+    order_type = data.get("order_type", "MARKET")
+    price = data.get("price")
+    stop_loss = data.get("stop_loss")
+    take_profit = data.get("take_profit")
+    use_executor = data.get("use_executor", False)
     
-    if "error" in result:
-        raise ValueError(result["error"])
+    if not symbol or not side or quantity <= 0:
+        raise ValueError("symbol, side, and positive quantity are required")
     
-    await engine.persist()
-    return result
+    # Get trading service (will auto-detect paper/live mode)
+    async with get_db_context() as db:
+        from services.live_trading import create_live_trading_service
+        service = await create_live_trading_service(conn.user_email, db)
+        
+        result = await service.place_order(
+            symbol=symbol,
+            side=side.upper(),
+            quantity=quantity,
+            order_type=order_type,
+            price=float(price) if price else None,
+            stop_loss=float(stop_loss) if stop_loss else None,
+            take_profit=float(take_profit) if take_profit else None,
+            use_executor=use_executor
+        )
+    
+    if not result.success:
+        raise ValueError(result.error or "Order failed")
+    
+    # Return result with trading mode info
+    return {
+        "success": True,
+        "order_id": result.order_id,
+        "symbol": result.symbol,
+        "side": result.side,
+        "quantity": float(result.quantity) if result.quantity else quantity,
+        "status": result.status,
+        "mode": result.mode,
+        "latency_ms": result.latency_ms
+    }
 
 
 async def handle_close_position(conn: WebSocketConnection, data: dict) -> dict:
-    """Handle CLOSE_POSITION command"""
-    from services.paper_trading import get_paper_engine
+    """Handle CLOSE_POSITION command - supports both paper and live trading"""
+    from services.live_trading import get_live_trading_service
+    from database import get_db_context
     
     if not conn.user_email:
         raise ValueError("Authentication required")
     
-    engine = get_paper_engine(conn.user_email)
     symbol = data.get("symbol")
-    result = engine.close_position(symbol)
+    if not symbol:
+        raise ValueError("symbol is required")
     
-    if "error" in result:
-        raise ValueError(result["error"])
+    async with get_db_context() as db:
+        from services.live_trading import create_live_trading_service
+        service = await create_live_trading_service(conn.user_email, db)
+        result = await service.close_position(symbol)
     
-    await engine.persist()
-    return result
+    if not result.success:
+        raise ValueError(result.error or "Close position failed")
+    
+    return {
+        "success": True,
+        "symbol": symbol,
+        "mode": result.mode
+    }
 
 
 # ============== CHART & DATA HANDLERS ==============

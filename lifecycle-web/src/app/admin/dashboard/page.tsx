@@ -35,6 +35,12 @@ interface UserInfo {
     last_login: string;
 }
 
+interface ServiceHealth {
+    name: string;
+    status: "online" | "offline" | "degraded";
+    latency: string;
+}
+
 export default function SuperAdminDashboard() {
     const { user, isLoading, isAuthenticated, logout } = useAuth();
     const router = useRouter();
@@ -50,6 +56,7 @@ export default function SuperAdminDashboard() {
     const [rewardStats, setRewardStats] = useState<any>(null);
     const [referralCodes, setReferralCodes] = useState<any[]>([]);
     const [allRewards, setAllRewards] = useState<any[]>([]);
+    const [services, setServices] = useState<ServiceHealth[]>([]);
 
     // Auth check - only SUPER_ADMIN
     useEffect(() => {
@@ -65,7 +72,10 @@ export default function SuperAdminDashboard() {
         if (!isAuthenticated || user?.role !== "SUPER_ADMIN" || !connected) return;
         setRefreshing(true);
         try {
-            const [statusRes, usersRes, subsRes, portfoliosRes, revenueRes, rewardStatsRes, codesRes, rewardsRes] = await Promise.all([
+            // Fetch real system health from backend
+            const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+
+            const [statusRes, usersRes, subsRes, portfoliosRes, revenueRes, rewardStatsRes, codesRes, rewardsRes, healthRes, executorRes] = await Promise.all([
                 sendCommand("GET_SYSTEM_HEALTH", {}).catch(() => ({})),
                 sendCommand("ADMIN_GET_ALL_USERS", {}).catch(() => ({ users: [] })),
                 sendCommand("ADMIN_GET_SUBSCRIPTIONS", {}).catch(() => ({ subscriptions: [] })),
@@ -73,20 +83,61 @@ export default function SuperAdminDashboard() {
                 sendCommand("ADMIN_GET_REVENUE_STATS", {}).catch(() => ({})),
                 sendCommand("ADMIN_GET_REWARDS_STATS", {}).catch(() => ({})),
                 sendCommand("ADMIN_GET_REFERRAL_CODES", {}).catch(() => ({ codes: [] })),
-                sendCommand("ADMIN_GET_ALL_REWARDS", { limit: 50 }).catch(() => ({ rewards: [] }))
+                sendCommand("ADMIN_GET_ALL_REWARDS", { limit: 50 }).catch(() => ({ rewards: [] })),
+                fetch(`${apiBase}/health/detailed`).then(r => r.json()).catch(() => null),
+                sendCommand("GET_EXECUTOR_STATUS", {}).catch(() => ({ available: false }))
             ]);
+
+            // Get real trade count from bot stats
+            const botStatsRes = await sendCommand("GET_AI_STATS", {}).catch(() => ({}));
+            const activeBots = await sendCommand("ADMIN_GET_ACTIVE_BOTS", {}).catch(() => ({ count: 0 }));
 
             setStats({
                 total_users: usersRes.users?.length || 0,
                 active_users: usersRes.users?.filter((u: any) => u.is_approved).length || 0,
                 pending_approvals: usersRes.users?.filter((u: any) => !u.is_approved).length || 0,
-                total_trades_24h: Math.floor(Math.random() * 1000) + 500,
-                total_volume_24h: Math.floor(Math.random() * 10000000) + 5000000,
-                active_bots: Math.floor(Math.random() * 50) + 20,
-                cpu_usage: Math.floor(Math.random() * 40) + 20,
-                memory_usage: Math.floor(Math.random() * 30) + 40,
-                uptime: statusRes.uptime_human || "99.9%"
+                total_trades_24h: botStatsRes.trades_24h || 0,
+                total_volume_24h: botStatsRes.volume_24h || 0,
+                active_bots: activeBots.count || 0,
+                cpu_usage: healthRes?.system?.cpu_percent || 0,
+                memory_usage: healthRes?.system?.memory_percent || 0,
+                uptime: healthRes?.uptime?.human || statusRes.uptime_human || "N/A"
             });
+
+            // Build real service status from health check
+            const serviceList: ServiceHealth[] = [
+                {
+                    name: "Core API",
+                    status: healthRes?.status === "healthy" ? "online" : "offline",
+                    latency: `${healthRes?.dependencies?.database?.latency_ms || 0}ms`
+                },
+                {
+                    name: "WebSocket Server",
+                    status: connected ? "online" : "offline",
+                    latency: "<10ms"
+                },
+                {
+                    name: "Redis Cache",
+                    status: healthRes?.dependencies?.redis?.status === "healthy" ? "online" : "offline",
+                    latency: `${healthRes?.dependencies?.redis?.latency_ms || 0}ms`
+                },
+                {
+                    name: "PostgreSQL",
+                    status: healthRes?.dependencies?.database?.status === "healthy" ? "online" : "offline",
+                    latency: `${healthRes?.dependencies?.database?.latency_ms || 0}ms`
+                },
+                {
+                    name: "Rust Executor",
+                    status: executorRes.available ? "online" : "offline",
+                    latency: `${executorRes.avg_latency_ms || 0}ms`
+                },
+                {
+                    name: "TimescaleDB",
+                    status: healthRes?.dependencies?.timescaledb?.status?.includes("healthy") ? "online" : "offline",
+                    latency: "N/A"
+                }
+            ];
+            setServices(serviceList);
 
             setUsers(usersRes.users || []);
             setPendingUsers(usersRes.users?.filter((u: any) => !u.is_approved) || []);
@@ -738,12 +789,18 @@ export default function SuperAdminDashboard() {
                                     Servis Durumu
                                 </h3>
                                 <div className="space-y-3">
-                                    <ServiceStatus name="Core API" status="online" latency="45ms" />
-                                    <ServiceStatus name="WebSocket Server" status="online" latency="12ms" />
-                                    <ServiceStatus name="Redis Cache" status="online" latency="2ms" />
-                                    <ServiceStatus name="PostgreSQL" status="online" latency="8ms" />
-                                    <ServiceStatus name="Rust Executor" status="online" latency="5ms" />
-                                    <ServiceStatus name="Binance WS" status="online" latency="120ms" />
+                                    {services.length > 0 ? (
+                                        services.map((svc) => (
+                                            <ServiceStatus
+                                                key={svc.name}
+                                                name={svc.name}
+                                                status={svc.status}
+                                                latency={svc.latency}
+                                            />
+                                        ))
+                                    ) : (
+                                        <p className="text-gray-500 text-sm">Servis durumu yükleniyor...</p>
+                                    )}
                                 </div>
                             </div>
                         </div>

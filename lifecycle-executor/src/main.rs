@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use rust_decimal::Decimal;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use tracing::{info, warn, error, Level};
+use tracing::{info, warn, error};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
@@ -17,6 +17,10 @@ use chrono::{DateTime, Utc};
 mod exchange;
 mod orderbook;
 mod executor;
+mod redis_pubsub;
+
+use exchange::BinanceClient;
+use redis_pubsub::{RedisPublisher, health_broadcast_task};
 
 // ============================================================================
 // Types
@@ -30,6 +34,9 @@ pub struct OrderRequest {
     pub quantity: Decimal,
     pub price: Option<Decimal>,
     pub client_order_id: Option<String>,
+    pub api_key: Option<String>,
+    pub api_secret: Option<String>,
+    pub use_testnet: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -39,6 +46,15 @@ pub enum OrderSide {
     Sell,
 }
 
+impl std::fmt::Display for OrderSide {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OrderSide::Buy => write!(f, "BUY"),
+            OrderSide::Sell => write!(f, "SELL"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum OrderType {
@@ -46,6 +62,17 @@ pub enum OrderType {
     Limit,
     StopLoss,
     TakeProfit,
+}
+
+impl std::fmt::Display for OrderType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OrderType::Market => write!(f, "MARKET"),
+            OrderType::Limit => write!(f, "LIMIT"),
+            OrderType::StopLoss => write!(f, "STOP_LOSS"),
+            OrderType::TakeProfit => write!(f, "TAKE_PROFIT"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -62,6 +89,7 @@ pub struct OrderResponse {
     pub executed_qty: Decimal,
     pub avg_price: Option<Decimal>,
     pub latency_ms: u64,
+    pub execution_mode: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -82,6 +110,7 @@ pub struct HealthResponse {
     pub uptime_seconds: u64,
     pub orders_processed: u64,
     pub avg_latency_ms: f64,
+    pub redis_connected: bool,
 }
 
 // ============================================================================
@@ -92,14 +121,16 @@ pub struct AppState {
     pub start_time: std::time::Instant,
     pub orders_processed: RwLock<u64>,
     pub total_latency_ms: RwLock<u64>,
+    pub redis_publisher: Option<Arc<RedisPublisher>>,
 }
 
 impl AppState {
-    pub fn new() -> Self {
+    pub fn new(redis_publisher: Option<Arc<RedisPublisher>>) -> Self {
         Self {
             start_time: std::time::Instant::now(),
             orders_processed: RwLock::new(0),
             total_latency_ms: RwLock::new(0),
+            redis_publisher,
         }
     }
 
@@ -135,6 +166,7 @@ async fn health_check(State(state): State<Arc<AppState>>) -> impl IntoResponse {
         uptime_seconds: state.start_time.elapsed().as_secs(),
         orders_processed,
         avg_latency_ms,
+        redis_connected: state.redis_publisher.is_some(),
     })
 }
 
@@ -155,48 +187,170 @@ async fn execute_order(
     // Generate order IDs
     let order_id = Uuid::new_v4().to_string();
     let client_order_id = request.client_order_id
+        .clone()
         .unwrap_or_else(|| Uuid::new_v4().to_string());
 
-    // TODO: Actual exchange execution via exchange module
-    // For now, simulate execution
+    // Determine execution mode
+    let execution_mode: String;
+    let (final_status, executed_qty, avg_price): (OrderStatus, Decimal, Option<Decimal>);
+
+    // Try real Binance execution if API keys provided
+    if let (Some(api_key), Some(api_secret)) = (&request.api_key, &request.api_secret) {
+        let use_testnet = request.use_testnet.unwrap_or(false);
+        let client = BinanceClient::new(api_key.clone(), api_secret.clone(), use_testnet);
+        
+        let side_str = request.side.to_string();
+        let order_type_str = request.order_type.to_string();
+        
+        match client.place_order(
+            &request.symbol,
+            &side_str,
+            &order_type_str,
+            request.quantity,
+            request.price,
+        ).await {
+            Ok(result) => {
+                execution_mode = if use_testnet { "BINANCE_TESTNET".to_string() } else { "BINANCE_LIVE".to_string() };
+                final_status = match result.status.as_str() {
+                    "FILLED" => OrderStatus::Filled,
+                    "PARTIALLY_FILLED" => OrderStatus::PartiallyFilled,
+                    "NEW" => OrderStatus::New,
+                    "CANCELED" => OrderStatus::Canceled,
+                    _ => OrderStatus::New,
+                };
+                executed_qty = result.executed_qty;
+                avg_price = if result.executed_qty > Decimal::ZERO && result.cumulative_quote_qty > Decimal::ZERO {
+                    Some(result.cumulative_quote_qty / result.executed_qty)
+                } else {
+                    request.price
+                };
+                
+                info!(
+                    binance_order_id = result.order_id,
+                    status = %result.status,
+                    "Binance order executed"
+                );
+            }
+            Err(e) => {
+                error!(error = %e, "Binance order failed");
+                
+                // Publish failure to Redis
+                if let Some(ref publisher) = state.redis_publisher {
+                    let _ = publisher.publish_order_failed(
+                        &request.symbol,
+                        &request.side.to_string(),
+                        &e.to_string(),
+                    ).await;
+                }
+                
+                return Err((StatusCode::BAD_REQUEST, e.to_string()));
+            }
+        }
+    } else {
+        // Simulation mode (no API keys)
+        execution_mode = "SIMULATION".to_string();
+        final_status = OrderStatus::Filled;
+        executed_qty = request.quantity;
+        avg_price = request.price;
+        
+        info!("Simulated order execution (no API keys provided)");
+    }
+
+    let latency_ms = start.elapsed().as_millis() as u64;
+
     let response = OrderResponse {
-        order_id,
-        client_order_id,
-        symbol: request.symbol,
-        side: request.side,
-        order_type: request.order_type,
+        order_id: order_id.clone(),
+        client_order_id: client_order_id.clone(),
+        symbol: request.symbol.clone(),
+        side: request.side.clone(),
+        order_type: request.order_type.clone(),
         quantity: request.quantity,
         price: request.price,
-        status: OrderStatus::Filled,
+        status: final_status,
         created_at: Utc::now(),
-        executed_qty: request.quantity,
-        avg_price: request.price,
-        latency_ms: start.elapsed().as_millis() as u64,
+        executed_qty,
+        avg_price,
+        latency_ms,
+        execution_mode: execution_mode.clone(),
     };
 
     // Record metrics
-    state.record_order(response.latency_ms).await;
+    state.record_order(latency_ms).await;
+
+    // Publish to Redis
+    if let Some(ref publisher) = state.redis_publisher {
+        let _ = publisher.publish_order_executed(
+            &order_id,
+            &request.symbol,
+            &request.side.to_string(),
+            &request.quantity.to_string(),
+            avg_price.as_ref().map(|p| p.to_string()).as_deref(),
+            &executed_qty.to_string(),
+            &response.status.to_string(),
+            latency_ms,
+        ).await;
+    }
 
     info!(
         order_id = %response.order_id,
-        latency_ms = response.latency_ms,
+        latency_ms = latency_ms,
+        mode = %execution_mode,
         "Order executed"
     );
 
     Ok((StatusCode::CREATED, Json(response)))
 }
 
+impl std::fmt::Display for OrderStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OrderStatus::New => write!(f, "NEW"),
+            OrderStatus::PartiallyFilled => write!(f, "PARTIALLY_FILLED"),
+            OrderStatus::Filled => write!(f, "FILLED"),
+            OrderStatus::Canceled => write!(f, "CANCELED"),
+            OrderStatus::Rejected => write!(f, "REJECTED"),
+            OrderStatus::Expired => write!(f, "EXPIRED"),
+        }
+    }
+}
+
 async fn cancel_order(
-    State(_state): State<Arc<AppState>>,
-    Json(order_id): Json<String>,
+    State(state): State<Arc<AppState>>,
+    Json(cancel_req): Json<CancelOrderRequest>,
 ) -> Result<impl IntoResponse, (StatusCode, String)> {
-    info!(order_id = %order_id, "Canceling order");
+    info!(order_id = %cancel_req.order_id, symbol = %cancel_req.symbol, "Canceling order");
     
-    // TODO: Actual cancel via exchange
+    // Try real cancel if API keys provided
+    if let (Some(api_key), Some(api_secret)) = (&cancel_req.api_key, &cancel_req.api_secret) {
+        let use_testnet = cancel_req.use_testnet.unwrap_or(false);
+        let client = BinanceClient::new(api_key.clone(), api_secret.clone(), use_testnet);
+        
+        if let Ok(order_id_num) = cancel_req.order_id.parse::<i64>() {
+            match client.cancel_order(&cancel_req.symbol, order_id_num).await {
+                Ok(_) => {
+                    info!("Order cancelled on Binance");
+                }
+                Err(e) => {
+                    error!(error = %e, "Cancel failed");
+                    return Err((StatusCode::BAD_REQUEST, e.to_string()));
+                }
+            }
+        }
+    }
+    
     Ok((StatusCode::OK, Json(serde_json::json!({
-        "order_id": order_id,
+        "order_id": cancel_req.order_id,
         "status": "CANCELED"
     }))))
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CancelOrderRequest {
+    pub order_id: String,
+    pub symbol: String,
+    pub api_key: Option<String>,
+    pub api_secret: Option<String>,
+    pub use_testnet: Option<bool>,
 }
 
 // ============================================================================
@@ -215,8 +369,32 @@ async fn main() {
     // Load environment
     dotenvy::dotenv().ok();
 
+    // Initialize Redis publisher
+    let redis_url = std::env::var("REDIS_URL")
+        .unwrap_or_else(|_| "redis://redis:6379".to_string());
+    
+    let redis_publisher = match RedisPublisher::new(&redis_url) {
+        Ok(publisher) => {
+            info!("✅ Redis connected: {}", redis_url);
+            Some(Arc::new(publisher))
+        }
+        Err(e) => {
+            warn!("⚠️ Redis not available: {} - running without pub/sub", e);
+            None
+        }
+    };
+
     // Create app state
-    let state = Arc::new(AppState::new());
+    let state = Arc::new(AppState::new(redis_publisher.clone()));
+
+    // Start health broadcast task if Redis is available
+    if let Some(ref publisher) = redis_publisher {
+        let publisher_clone = publisher.clone();
+        let state_clone = state.clone();
+        tokio::spawn(async move {
+            health_broadcast_task(publisher_clone, state_clone).await;
+        });
+    }
 
     // Build router
     let app = Router::new()
@@ -235,7 +413,8 @@ async fn main() {
 
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
     
-    info!("🚀 Lifecycle Executor starting on {}", addr);
+    info!("🚀 Lifecycle Executor v{} starting on {}", env!("CARGO_PKG_VERSION"), addr);
+    info!("📡 Redis: {}", if redis_publisher.is_some() { "Connected" } else { "Disabled" });
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
