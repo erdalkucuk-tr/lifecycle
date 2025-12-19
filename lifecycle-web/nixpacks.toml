@@ -1,4 +1,4 @@
-# Frontend Global Cache Configuration
+# Frontend Global Cache & Start Configuration
 [directories]
     cache = [
         ".next/cache",
@@ -13,3 +13,6 @@
 
 [phases.build]
     cmds = ["npm run build"]
+
+[start]
+    cmd = "npm run start"

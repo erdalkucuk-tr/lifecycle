@@ -1,4 +1,4 @@
-# Backend Global Cache Configuration
+# Backend Global Cache & Start Configuration
 [directories]
     cache = [
         "/root/.cache/pip",
@@ -10,3 +10,6 @@
 
 [phases.install]
     cmds = ["pip install --no-cache-dir --upgrade pip", "pip install -r requirements.txt"]
+
+[start]
+    cmd = "uvicorn main:app --host 0.0.0.0 --port 8000"
