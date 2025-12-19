@@ -236,3 +236,10 @@ try:
 except ImportError as e:
     logger.warning(f"⚠️ Billing module not loaded: {e}")
 
+i f   _ _ n a m e _ _   = =   " _ _ m a i n _ _ " :  
+         i m p o r t   u v i c o r n  
+         #   U s e   e n v i r o n m e n t   v a r i a b l e s   f o r   h o s t / p o r t   i f   a v a i l a b l e  
+         h o s t   =   o s . g e t e n v ( " H O S T " ,   " 0 . 0 . 0 . 0 " )  
+         p o r t   =   i n t ( o s . g e t e n v ( " P O R T " ,   " 8 0 0 0 " ) )  
+         u v i c o r n . r u n ( " m a i n : a p p " ,   h o s t = h o s t ,   p o r t = p o r t ,   r e l o a d = F a l s e ,   l o g _ l e v e l = " d e b u g " )  
+ 
