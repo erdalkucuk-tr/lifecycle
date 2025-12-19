@@ -5,12 +5,12 @@
     ]
 
 [phases.setup]
-    nixPkgs = ["python311", "gcc", "postgresql", "git", "openssl", "libpq-dev", "python3-dev"]
+    nixPkgs = ["python311", "gcc", "postgresql", "git", "openssl", "pkg-config"]
 
 [phases.install]
     cmds = ["pip install --no-cache-dir --upgrade pip", "pip install -r requirements.txt"]
 
-# Start command is usually handled by Procfile, but we add it here as backup
+# Fallback start command
 [start]
     cmd = "uvicorn main:app --host 0.0.0.0 --port 8000"
 
