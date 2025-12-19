@@ -1,0 +1,12 @@
+# Backend Global Cache Configuration
+[directories]
+    cache = [
+        "/root/.cache/pip",
+        "/usr/local/lib/python3.12/site-packages"
+    ]
+
+[phases.setup]
+    nixPkgs = ["python312", "gcc", "postgresql", "git", "openssl"]
+
+[phases.install]
+    cmds = ["pip install --no-cache-dir --upgrade pip", "pip install -r requirements.txt"]
