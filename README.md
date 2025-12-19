@@ -15,6 +15,7 @@
 
 ---
 
+
 ## 🎯 Overview
 
 **Lifecycle Scalping AI** is an enterprise-grade, fully automated cryptocurrency trading platform with advanced AI-powered analysis, real-time market data, and comprehensive risk management.
