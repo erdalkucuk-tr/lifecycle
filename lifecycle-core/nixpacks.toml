@@ -1,0 +1,21 @@
+[directories]
+    cache = [
+        "/root/.cache/pip",
+        "/usr/local/lib/python3.11/site-packages"
+    ]
+
+[phases.setup]
+    nixPkgs = ["python311", "gcc", "postgresql", "git", "openssl", "libpqxx", "python3-dev"]
+
+[phases.install]
+    cmds = ["pip install --no-cache-dir --upgrade pip", "pip install -r requirements.txt"]
+
+# Start command is usually handled by Procfile, but we add it here as backup
+[start]
+    cmd = "uvicorn main:app --host 0.0.0.0 --port 8000"
+
+[variables]
+    PYTHONUNBUFFERED = "1"
+    PORT = "8000"
+    ENVIRONMENT = "production"
+    LOG_LEVEL = "DEBUG"
