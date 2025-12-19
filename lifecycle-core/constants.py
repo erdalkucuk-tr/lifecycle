@@ -19,6 +19,14 @@ STARTUP_TIME = datetime.utcnow()
 # ENVIRONMENT VARIABLES (with defaults)
 # =============================================================================
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://admin:admin@timescaledb:5432/lifecycle")
+
+# SQLAlchemy 2.0 Fix: "postgres://" is deprecated, must be "postgresql://"
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+# Async Fix: Ensure we use the asyncpg driver
+if "postgresql://" in DATABASE_URL and "+asyncpg" not in DATABASE_URL:
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379")
 GOOGLE_AI_SECRET = os.getenv("GOOGLE_AI_SECRET", "")
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "lifecycle-default-secret-change-in-production")
