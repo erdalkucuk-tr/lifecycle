@@ -1,15 +1,18 @@
-# Backend Global Cache & Start Configuration
 [directories]
     cache = [
         "/root/.cache/pip",
-        "/usr/local/lib/python3.12/site-packages"
+        "/usr/local/lib/python3.11/site-packages"
     ]
 
 [phases.setup]
-    nixPkgs = ["python312", "gcc", "postgresql", "git", "openssl"]
+    nixPkgs = ["python311", "gcc", "postgresql", "git", "openssl", "libpqxx"]
 
 [phases.install]
     cmds = ["pip install --no-cache-dir --upgrade pip", "pip install -r requirements.txt"]
 
 [start]
     cmd = "uvicorn main:app --host 0.0.0.0 --port 8000"
+
+[variables]
+    PYTHONUNBUFFERED = "1"
+    PORT = "8000"
