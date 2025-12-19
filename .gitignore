@@ -31,6 +31,6 @@ venv/
 
 # Agent/IDE
 .agent/
-.vscode/
+
 .idea/
 .kiro/
