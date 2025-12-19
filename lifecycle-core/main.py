@@ -43,7 +43,7 @@ def log_event(level, message, exc=None):
 # -------------------------------------------------------------------------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    log_event("INFO", "🚀 Lifecycle Core Starting (DIAGNOSTIC MODE)...")
+    log_event("INFO", "🚀 Lifecycle Core Starting...")
     
     # 1. Database Initialization
     try:
@@ -56,11 +56,11 @@ async def lifespan(app: FastAPI):
 
     # 2. Migration
     try:
-        # from services.migration_service import run_migrations_on_startup
-        # await run_migrations_on_startup()
-        log_event("INFO", "ℹ️ Migrations skipped for stability.")
+        from services.migration_service import run_migrations_on_startup
+        await run_migrations_on_startup()
+        log_event("INFO", "✅ Migrations completed.")
     except Exception as e:
-         log_event("ERROR", "❌ Migrations failed", e)
+        log_event("WARNING", f"⚠️ Migrations skipped: {e}")
 
     # 3. SuperAdmin Init
     try:
@@ -110,10 +110,29 @@ async def lifespan(app: FastAPI):
     log_event("INFO", "⚡ System Ready")
     yield
     
-    # Shutdown logic...
+    # Shutdown logic
     log_event("INFO", "🛑 Shutting down...")
-    
-# ... (App definition and middleware remain same) ...
+    if redis_client:
+        await redis_client.close()
+
+# -------------------------------------------------------------------------
+# APPLICATION SETUP
+# -------------------------------------------------------------------------
+app = FastAPI(
+    title="Lifecycle Scalping AI",
+    version="1.0.0",
+    description="Enterprise-grade cryptocurrency trading platform",
+    lifespan=lifespan
+)
+
+# CORS Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # -------------------------------------------------------------------------
 # SAFE ROUTER IMPORT & INCLUSION
@@ -128,37 +147,54 @@ def safe_include_router(module_path, router_name="router"):
     except Exception as e:
         log_event("ERROR", f"❌ Failed to load router {module_path}", e)
 
-# ... (Router includes remain same but use function above) ...
+# Include all routers
+safe_include_router("routers.public")
+safe_include_router("routers.auth")
+safe_include_router("routers.health")
+safe_include_router("routers.ws_endpoint")
+safe_include_router("routers.admin")
+safe_include_router("routers.superadmin")
+safe_include_router("routers.kyc")
+safe_include_router("routers.paper_trading")
+safe_include_router("routers.bots")
+safe_include_router("routers.billing")
+safe_include_router("routers.backtest")
+safe_include_router("routers.realtime")
+safe_include_router("routers.social")
+safe_include_router("routers.marketplace")
+safe_include_router("routers.referral")
 
-from fastapi.responses import HTMLResponse
-import traceback
-import sys
-
+# -------------------------------------------------------------------------
+# ROOT ENDPOINT
+# -------------------------------------------------------------------------
 @app.get("/")
 async def root():
-    router_status = {}
-    
-    def check_module(name):
-        try:
-            import importlib
-            importlib.import_module(name)
-            router_status[name] = {"status": "OK"}
-        except Exception:
-            router_status[name] = {"status": "FAIL", "error": traceback.format_exc()}
-
-    check_module("routers.public")
-    check_module("routers.auth")
-    check_module("routers.ws_endpoint")
-    check_module("database")
-    
     return {
         "system": "Lifecycle Core",
-        "status": "diagnostic_json_mode",
-        "env": os.getenv("ENVIRONMENT", "unknown"),
-        "modules": router_status,
-        "startup_logs": startup_logs
+        "status": "running",
+        "version": "1.0.0",
+        "env": os.getenv("ENVIRONMENT", "development"),
+        "startup_logs": startup_logs[-10:]  # Last 10 logs
     }
 
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
+# -------------------------------------------------------------------------
+# ERROR HANDLERS
+# -------------------------------------------------------------------------
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "error": str(exc)}
+    )
+
+# -------------------------------------------------------------------------
+# MAIN ENTRY POINT
+# -------------------------------------------------------------------------
 if __name__ == "__main__":
     host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", "8000"))
