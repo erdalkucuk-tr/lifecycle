@@ -240,7 +240,11 @@ export const FuturesView = ({
                         </div>
                     </div>
                     <div className="h-[450px] relative">
-                        <ChartComponent data={chartData} height={450} />
+                        <ChartComponent
+                            symbol={selectedCoin}
+                            data={chartData}
+                            height={450}
+                        />
                     </div>
                 </div>
 
