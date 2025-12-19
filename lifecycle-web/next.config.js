@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     reactStrictMode: true,
+    productionBrowserSourceMaps: true, // Enable source maps for debugging
     swcMinify: true,
 
     // Image optimization
