@@ -9,9 +9,9 @@ pydantic==2.5.3
 pydantic-settings==2.1.0
 
 # Data Analysis & Financial Logic
-# pandas
-# numpy
-# ta
+pandas
+numpy
+ta
 
 # Database & Storage
 redis==5.0.1
@@ -21,7 +21,7 @@ sqlalchemy==2.0.25
 
 # Networking & APIs
 httpx==0.26.0
-# ccxt==4.2.14
+ccxt==4.2.14
 
 # Environment Management
 python-dotenv==1.0.1
@@ -42,74 +42,14 @@ Pillow==10.2.0
 # Monitoring & Metrics
 psutil==5.9.8
 
-# Payment Processing (DISABLED for stability)
-# stripe==7.8.0
+# Payment Processing
+stripe==7.8.0
 
-# Google AI / Vertex AI (DISABLED for stability)
-# google-generativeai==0.3.2
+# Google AI
+google-generativeai==0.3.2
 
 # Database Migrations
 alembic==1.13.1
 
 # HTTP Requests
 requests==2.31.0
-
-# Testing (DISABLED for production build)
-# pytest==8.0.0
-# pytest-asyncio==0.23.3
-# hypothesis==6.92.1
-
-# Data Validation & Serialization
-pydantic==2.5.3
-pydantic-settings==2.1.0
-
-# Data Analysis & Financial Logic
-pandas
-numpy
-ta
-
-# Database & Storage
-redis==5.0.1  # Redis client
-asyncpg==0.29.0 # Async Postgres driver
-psycopg2-binary==2.9.9 # Sync Postgres driver (required for legacy/sync code)
-sqlalchemy==2.0.25 # ORM
-
-# Networking & APIs
-httpx==0.26.0
-ccxt==4.2.14 # Crypto Library
-
-# Environment Management
-python-dotenv==1.0.1
-
-# Cryptography & Security
-cryptography==42.0.0
-
-# Authentication
-PyJWT==2.10.1  # JWT token handling
-passlib[argon2]==1.7.4  # Password hashing with Argon2
-argon2-cffi
-
-# Two-Factor Authentication
-pyotp==2.9.0  # TOTP generation and verification
-qrcode==7.4.2  # QR code generation
-Pillow==10.2.0  # Image processing for QR codes
-
-# Monitoring & Metrics
-psutil==5.9.8  # System metrics (CPU, memory, disk)
-
-# Payment Processing (optional - billing module)
-stripe==7.8.0
-
-# Google AI / Vertex AI
-google-generativeai==0.3.2
-
-# Database Migrations
-alembic==1.13.1
-
-# HTTP Requests (for Telegram/Discord)
-requests==2.31.0
-
-# Testing
-pytest==8.0.0
-pytest-asyncio==0.23.3
-hypothesis==6.92.1
