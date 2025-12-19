@@ -1,8 +1,8 @@
 [phases.setup]
-    nixPkgs = ["python311", "gcc", "postgresql", "git", "openssl"]
+    nixPkgs = ["python312", "python312Packages.pip", "gcc", "postgresql", "git", "openssl"]
 
 [phases.install]
-    cmds = ["pip install --no-cache-dir --upgrade pip", "pip install -r requirements.txt"]
+    cmds = ["python -m pip install --no-cache-dir --upgrade pip", "python -m pip install -r requirements.txt"]
 
 [start]
     cmd = "uvicorn main:app --host 0.0.0.0 --port 8000"
