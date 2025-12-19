@@ -134,74 +134,30 @@ from fastapi.responses import HTMLResponse
 import traceback
 import sys
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 async def root():
-    # Dynamic check of routers to catch persistent errors
-    router_status = []
+    router_status = {}
     
-    # Check Public Router
-    try:
-        import routers.public
-        router_status.append({"name": "routers.public", "status": "OK", "error": None})
-    except Exception:
-        router_status.append({"name": "routers.public", "status": "FAIL", "error": traceback.format_exc()})
-        
-    # Check Auth Router
-    try:
-        import routers.auth
-        router_status.append({"name": "routers.auth", "status": "OK", "error": None})
-    except Exception:
-        router_status.append({"name": "routers.auth", "status": "FAIL", "error": traceback.format_exc()})
+    def check_module(name):
+        try:
+            import importlib
+            importlib.import_module(name)
+            router_status[name] = {"status": "OK"}
+        except Exception:
+            router_status[name] = {"status": "FAIL", "error": traceback.format_exc()}
 
-    # Check WS Router
-    try:
-        import routers.ws_endpoint
-        router_status.append({"name": "routers.ws_endpoint", "status": "OK", "error": None})
-    except Exception:
-        router_status.append({"name": "routers.ws_endpoint", "status": "FAIL", "error": traceback.format_exc()})
-
-    # Check Database Import
-    try:
-        import database
-        router_status.append({"name": "database_module", "status": "OK", "error": None})
-    except Exception:
-        router_status.append({"name": "database_module", "status": "FAIL", "error": traceback.format_exc()})
-
-    html_content = f"""
-    <html>
-        <head>
-            <title>Lifecycle Core Debugger</title>
-            <style>
-                body {{ font-family: monospace; background: #1a1a1a; color: #e0e0e0; padding: 20px; }}
-                table {{ width: 100%; border-collapse: collapse; margin-top: 20px; }}
-                th, td {{ border: 1px solid #333; padding: 10px; text-align: left; vertical-align: top; }}
-                th {{ background: #333; }}
-                .status-ok {{ color: #4caf50; font-weight: bold; }}
-                .status-fail {{ color: #f44336; font-weight: bold; }}
-                pre {{ white-space: pre-wrap; word-wrap: break-word; background: #000; padding: 10px; border: 1px solid #444; }}
-                h1 {{ color: #2196f3; }}
-            </style>
-        </head>
-        <body>
-            <h1>🚀 Lifecycle Core Diagnostic Dashboard</h1>
-            <p>Environment: {os.getenv('ENVIRONMENT', 'unknown')}</p>
-            <p>Python Version: {sys.version}</p>
-            
-            <h2>Startup Logs</h2>
-            <table>
-                <tr><th>Level</th><th>Message</th><th>Error Detail</th></tr>
-                {''.join(f"<tr><td style='color: {'red' if l['level']=='ERROR' else 'white'}'>{l['level']}</td><td>{l['message']}</td><td><pre>{l.get('error', '')}</pre></td></tr>" for l in startup_logs)}
-            </table>
-            
-            <h2>Module Import Checks (Real-time)</h2>
-             <table>
-                <tr><th>Module</th><th>Status</th><th>Traceback</th></tr>
-                {''.join(f"<tr><td>{r['name']}</td><td class='{'status-ok' if r['status']=='OK' else 'status-fail'}'>{r['status']}</td><td><pre>{r['error'] or ''}</pre></td></tr>" for r in router_status)}
-            </table>
-        </body>
-    </html>
-    """
-    return html_content
+    check_module("routers.public")
+    check_module("routers.auth")
+    check_module("routers.ws_endpoint")
+    check_module("database")
+    
+    return {
+        "system": "Lifecycle Core",
+        "status": "diagnostic_json_mode",
+        "env": os.getenv("ENVIRONMENT", "unknown"),
+        "modules": router_status,
+        "startup_logs": startup_logs
+    }
 
 if __name__ == "__main__":
     host = os.getenv("HOST", "0.0.0.0")
