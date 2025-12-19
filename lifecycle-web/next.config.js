@@ -61,7 +61,7 @@ const nextConfig = {
                             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                             "img-src 'self' data: https: blob:",
                             "font-src 'self' data: https://fonts.gstatic.com",
-                            "connect-src 'self' https://api.binance.com https://*.binance.com wss://stream.binance.com:* wss://fstream.binance.com:* wss://*.binance.com:* http://localhost:8000 ws://localhost:8000 ws://localhost:8000/ws/market",
+                            "connect-src 'self' https://api.lifecycle.tr wss://api.lifecycle.tr https://api.binance.com https://*.binance.com wss://stream.binance.com:* wss://fstream.binance.com:* wss://*.binance.com:* http://localhost:8000 ws://localhost:8000 ws://localhost:8000/ws/market",
                             "frame-ancestors 'self'",
                             "base-uri 'self'",
                             "form-action 'self'"
