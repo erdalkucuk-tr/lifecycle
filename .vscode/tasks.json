@@ -17,6 +17,18 @@
                 "panel": "new"
             },
             "problemMatcher": []
+        },
+        {
+            "label": "📦 Backup Project",
+            "type": "shell",
+            "command": "./backup.ps1",
+            "windows": {
+                "command": ".\\backup.ps1"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
         }
     ]
 }
