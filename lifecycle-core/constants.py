@@ -157,6 +157,7 @@ ENABLE_BACKTEST_FILTER = True     # Enable backtest filter
 ENABLE_NEWS_FILTER = True         # Enable news filter
 ENABLE_CALENDAR_FILTER = True     # Enable calendar filter
 ENABLE_TREND_FILTER = True        # Enable trend filter
+ENABLE_PREDICTION_FILTER = True   # Enable 60-min prediction accuracy filter
 BACKTEST_DAYS = 90                # Backtest period in days
 
 # =============================================================================

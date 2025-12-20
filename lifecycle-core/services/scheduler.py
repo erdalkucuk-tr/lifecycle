@@ -1020,7 +1020,7 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         
         # Check if filter is enabled
         enable_calendar = get_conf("ENABLE_CALENDAR_FILTER", True)
-        if enable_calendar and not calendar_ok and not is_high_vol_1m:
+        if enable_calendar and not calendar_ok:
             _log_analysis_summary(symbol, score, filters, "NO", trade_signal.value)
             return market_cond
 
@@ -1051,9 +1051,41 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
             
             # Check if filter is enabled
             enable_trend = get_conf("ENABLE_TREND_FILTER", True)
-            if enable_trend and not trend_ok and not is_high_vol_1m:
+            if enable_trend and not trend_ok:
                 _log_analysis_summary(symbol, score, filters, "NO", trade_signal.value)
                 return market_cond
+
+        # =====================================================================
+        # FILTER 9: PREDICTION ACCURACY (60-min price forecasting)
+        # =====================================================================
+        prediction_ok = True
+        prediction_value = "?"
+        try:
+            from services.prediction_service import should_trade_based_on_prediction
+            prediction_ok, prediction_reason = await should_trade_based_on_prediction(
+                symbol, 
+                trade_signal.value,
+                df=df,
+                current_price=float(current_price)
+            )
+            # Extract short value
+            if "%" in prediction_reason:
+                import re
+                match = re.search(r'%(\d+)', prediction_reason)
+                prediction_value = f"%{match.group(1)}" if match else "OK"
+            else:
+                prediction_value = "OK" if prediction_ok else "LOW"
+        except Exception as e:
+            prediction_value = "Err"
+            logger.warning(f"Prediction filter error: {e}")
+        
+        filters["prediction"] = {"passed": prediction_ok, "value": prediction_value}
+        
+        # Check if filter is enabled
+        enable_prediction = get_conf("ENABLE_PREDICTION_FILTER", True)
+        if enable_prediction and not prediction_ok:
+            _log_analysis_summary(symbol, score, filters, "NO", trade_signal.value)
+            return market_cond
 
         # =====================================================================
         # ✅ ALL FILTERS PASSED - LOG FINAL DECISION: YES
