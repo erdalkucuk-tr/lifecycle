@@ -1,13 +1,21 @@
+"""
+AI Brain Service - Central AI Logic for Trading Decisions
+Uses real analysis from news, trend, and market services.
+"""
 from datetime import datetime
 from decimal import Decimal
-import random
 from sqlalchemy.ext.asyncio import AsyncSession
 from models import TradeDecision, AnalysisResult
+import logging
+
+logger = logging.getLogger("ai-brain")
+
 
 class AIBrainService:
     """
     Central AI Logic that acts as a guardrail for all trading bots.
     Evaluates trades based on News, Trend, Backtest, and Prediction models.
+    NOW USES REAL DATA instead of mocks.
     """
     
     @staticmethod
@@ -32,21 +40,70 @@ class AIBrainService:
                 }
             )
 
-        # 2. Perform Analysis (Mocking real external calls for now)
-        # In a real system, these would call separate microservices or APIs
+        # 2. Perform REAL Analysis
+        try:
+            # A. News Sentiment Analysis (REAL)
+            from services.news_service import get_ai_market_sentiment
+            news_result = await get_ai_market_sentiment(symbol)
+            sentiment_score = news_result.get("score", 0)  # -1 to 1
+            news_summary = news_result.get("recommendation", "No news data")
+            
+        except Exception as e:
+            logger.warning(f"News analysis failed for {symbol}: {e}")
+            sentiment_score = 0
+            news_summary = "News analysis unavailable"
         
-        # A. News Sentiment Analysis
-        sentiment_score = random.uniform(-1, 1) # Mock sentiment
-        news_summary = "Positive market sentiment detected" if sentiment_score > 0 else "Negative news impact"
+        try:
+            # B. Trend Analysis (REAL)
+            from services.trend_service import should_trade_based_on_trend
+            trend_result = await should_trade_based_on_trend(symbol)
+            trend = trend_result.get("trend", "NEUTRAL")
+            trend_score = trend_result.get("score", 0.5)
+            
+        except Exception as e:
+            logger.warning(f"Trend analysis failed for {symbol}: {e}")
+            trend = "NEUTRAL"
+            trend_score = 0.5
         
-        # B. Trend Analysis
-        trend = "BULL" if random.random() > 0.4 else "BEAR"
+        try:
+            # C. Quick Backtest Score (from strategy)
+            from services.strategy_ema import run_vectorized_strategy
+            # Convert symbol to CCXT format if needed
+            ccxt_symbol = symbol.replace("USDT", "/USDT")
+            backtest_score = await run_vectorized_strategy(ccxt_symbol, use_mtf=False)
+            backtest_score = float(backtest_score) * 100  # Convert 0-1 to 0-100
+            
+        except Exception as e:
+            logger.warning(f"Backtest failed for {symbol}: {e}")
+            backtest_score = 50  # Neutral
         
-        # C. Quick Backtest (Simulation)
-        backtest_score = random.uniform(50, 100) # 0-100 score
-        
-        # D. Price Prediction Model
-        prediction_confidence = random.uniform(60, 95)
+        try:
+            # D. Market Condition Analysis
+            from services.analysis_engine import analysis_engine
+            # Fetch candles for analysis
+            import httpx
+            import pandas as pd
+            
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    f"https://api.binance.com/api/v3/klines",
+                    params={"symbol": symbol, "interval": "1h", "limit": 100}
+                )
+                data = resp.json()
+            
+            df = pd.DataFrame(data, columns=[
+                'time', 'open', 'high', 'low', 'close', 'volume',
+                'close_time', 'q_vol', 'trades', 'tb_base', 'tb_quote', 'ignore'
+            ])
+            for c in ['open', 'high', 'low', 'close', 'volume']:
+                df[c] = pd.to_numeric(df[c])
+            
+            analysis = await analysis_engine.analyze(symbol, df)
+            prediction_confidence = abs(analysis.score) * 50 + 50  # Convert -2,2 to 0-100
+            
+        except Exception as e:
+            logger.warning(f"Market analysis failed for {symbol}: {e}")
+            prediction_confidence = 50
         
         # 3. Decision Logic
         approved = True
@@ -57,17 +114,26 @@ class AIBrainService:
             approved = False
             reasons.append("Extreme negative news sentiment detected.")
             
-        # Rule 2: Don't Long in a strong Bear trend (assuming Long strategy for now)
-        if trend == "BEAR":
+        # Rule 2: Don't Long in a strong Bear trend
+        if trend in ["BEARISH", "VERY_BEARISH", "BEAR"]:
             approved = False
-            reasons.append("Trend is bearish, unsafe for Long Grid/DCA.")
+            reasons.append("Trend is bearish, unsafe for Long positions.")
             
         # Rule 3: Minimum Backtest Score
-        if backtest_score < 60:
+        if backtest_score < 45:
             approved = False
-            reasons.append(f"Backtest score ({backtest_score:.1f}) is below threshold (60).")
+            reasons.append(f"Backtest score ({backtest_score:.1f}) is below threshold (45).")
+        
+        # Rule 4: Minimum prediction confidence
+        if prediction_confidence < 40:
+            approved = False
+            reasons.append(f"Market confidence ({prediction_confidence:.1f}) is too low.")
 
         final_reason = "AI Analysis Passed. Trade Approved." if approved else "; ".join(reasons)
+        
+        logger.info(f"🧠 AI Brain [{symbol}]: News={sentiment_score:.2f}, Trend={trend}, "
+                   f"Backtest={backtest_score:.1f}, Confidence={prediction_confidence:.1f} → "
+                   f"{'✅ APPROVED' if approved else '❌ REJECTED'}")
         
         return TradeDecision(
             symbol=symbol,
@@ -99,6 +165,7 @@ class AIBrainService:
         )
         db.add(log_entry)
         await db.commit()
+
 
 # Singleton
 ai_brain = AIBrainService()
