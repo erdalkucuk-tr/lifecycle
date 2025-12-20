@@ -151,13 +151,11 @@ FUTURES_DEFAULT_LEVERAGE = 125    # Default leverage for Futures (125%)
 # Filter thresholds
 MIN_TRADE_CONFIDENCE = 0.60       # Minimum AI confidence score (60%)
 VOL_3H_THRESHOLD = 0.15           # 3-hour volatility threshold (0.15%)
-VOL_1M_THRESHOLD = 1.0            # 1-month movement threshold (1%)
 RSI_BUY_MIN = 15                  # RSI lower bound for buying
 RSI_BUY_MAX = 85                  # RSI upper bound for buying
 BACKTEST_DAYS = 90                # Backtest period in days
 
 # Filter toggles - All enabled by default
-ENABLE_MOVEMENT_FILTER = True     # Filter 0: 30-day movement check
 ENABLE_VOLATILITY_FILTER = True   # Filter 1: 3-hour volatility check
 ENABLE_CONFIDENCE_FILTER = True   # Filter 2: Minimum confidence score
 ENABLE_MARKET_CONDITION_FILTER = True  # Filter 3: Market condition check

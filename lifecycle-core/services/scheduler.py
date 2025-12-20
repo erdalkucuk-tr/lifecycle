@@ -801,36 +801,8 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         logger.debug(f"🧠 [{symbol}] Score: {score:.2f} | Signal: {analysis_result.signal.value}")
         
         # =====================================================================
-        # FILTER 0: 1-MONTH MOVEMENT CHECK (Is there activity?)
-        # Purpose: Skip dead/stagnant symbols with no significant price movement
-        # Toggle: ENABLE_MOVEMENT_FILTER
+        # FILTER 0: REMOVED (was 30-day movement check)
         # =====================================================================
-        has_movement = True  # Default to pass if disabled
-        enable_movement = get_conf("ENABLE_MOVEMENT_FILTER", True)
-        
-        if enable_movement:
-            has_movement = False
-            try:
-                df_daily = await fetch_candles_1d(symbol, limit=30)
-                if len(df_daily) >= 20:
-                    df_daily['range_pct'] = (df_daily['high'] - df_daily['low']) / df_daily['open']
-                    avg_daily_vol = df_daily['range_pct'].mean()
-                    
-                    vol_1m_thresh = get_conf("VOL_1M_THRESHOLD", 0.01)
-                    if avg_daily_vol >= vol_1m_thresh:
-                        has_movement = True
-                        filters["movement_1m"] = {"passed": True, "value": f"%{avg_daily_vol*100:.1f}"}
-                    else:
-                        filters["movement_1m"] = {"passed": False, "value": f"%{avg_daily_vol*100:.1f}"}
-            except Exception as e:
-                filters["movement_1m"] = {"passed": False, "value": "Err"}
-                logger.warning(f"Failed to check 1M movement for {symbol}: {e}")
-            
-            if not has_movement:
-                _log_analysis_summary(symbol, score, filters, "NO", None)
-                return
-        else:
-            filters["movement_1m"] = {"passed": True, "value": "OFF"}
 
         # =====================================================================
         # FILTER 1: 3-HOUR VOLATILITY
