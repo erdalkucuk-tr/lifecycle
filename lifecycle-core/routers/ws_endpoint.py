@@ -416,7 +416,11 @@ async def handle_get_state(conn: WebSocketConnection, data: dict) -> dict:
     # Handle positions (could be dict or list)
     positions = engine.positions
     if isinstance(positions, dict):
-        positions_list = [p.to_dict() if hasattr(p, 'to_dict') else p for p in positions.values()]
+        # Pass position_key to to_dict for frontend compatibility
+        positions_list = [
+            p.to_dict(position_key=key) if hasattr(p, 'to_dict') else {**p, 'position_key': key} 
+            for key, p in positions.items()
+        ]
     elif isinstance(positions, list):
         positions_list = positions
     else:

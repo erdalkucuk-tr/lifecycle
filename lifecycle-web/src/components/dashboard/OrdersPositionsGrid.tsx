@@ -197,6 +197,15 @@ export const OrdersPositionsGrid: React.FC<OrdersPositionsGridProps> = ({ market
     const { prices, positions: storePositions, orders: storeOrders, tradeHistory: history, subscribe, isConnected } = useStore();
     const { sendCommand } = useBackendWebSocket();
 
+    // Debug log to track data flow
+    console.log('[OrdersPositionsGrid] Store data:', {
+        isConnected,
+        positionsCount: storePositions?.length || 0,
+        ordersCount: storeOrders?.length || 0,
+        historyCount: history?.length || 0,
+        marketType
+    });
+
     const [closingSymbol, setClosingSymbol] = useState<string | null>(null);
 
     // ✅ Subscribe to all position symbols for live price updates

@@ -177,8 +177,8 @@ class PaperPosition(BaseModel):
     market_condition: Optional[str] = None  # Trend info for display
     opened_at: datetime = Field(default_factory=datetime.now)
 
-    def to_dict(self):
-        return {
+    def to_dict(self, position_key: str = None):
+        result = {
             "symbol": self.symbol,
             "side": self.side.value,
             "quantity": float(self.quantity),
@@ -193,6 +193,9 @@ class PaperPosition(BaseModel):
             "market_condition": self.market_condition,
             "opened_at": self.opened_at.isoformat()
         }
+        if position_key:
+            result["position_key"] = position_key
+        return result
 
     @property
     def unrealized_pnl(self) -> Decimal:
