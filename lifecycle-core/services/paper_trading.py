@@ -608,23 +608,44 @@ class PaperTradingEngine:
             return pos.current_price >= pos.liquidation_price
 
     def _should_trigger_sl(self, pos: PaperPosition) -> bool:
-        """Check if Stop Loss should trigger - SIMPLE, NO EXCEPTIONS"""
+        """
+        Check if Stop Loss should trigger.
+        LOSS-BASED: Triggers when current loss <= SL loss (negative profit)
+        """
         if not pos.stop_loss: 
             return False
         
+        # Calculate SL loss (profit at SL price - will be negative)
         if pos.side == OrderSide.BUY:
-            return pos.current_price <= pos.stop_loss
+            sl_pnl = (pos.stop_loss - pos.entry_price) * pos.quantity
         else:
-            return pos.current_price >= pos.stop_loss
+            sl_pnl = (pos.entry_price - pos.stop_loss) * pos.quantity
+        
+        # Current unrealized profit (negative = loss)
+        current_pnl = pos.unrealized_pnl
+        
+        # Trigger when current profit <= SL profit (i.e., loss exceeds SL threshold)
+        return current_pnl <= sl_pnl
 
     def _should_trigger_tp(self, pos: PaperPosition) -> bool:
-        """Check if Take Profit should trigger"""
-        if not pos.take_profit: return False
+        """
+        Check if Take Profit should trigger.
+        PROFIT-BASED: Triggers when current profit >= TP profit
+        """
+        if not pos.take_profit: 
+            return False
         
+        # Calculate TP profit (profit at TP price)
         if pos.side == OrderSide.BUY:
-            return pos.current_price >= pos.take_profit
+            tp_pnl = (pos.take_profit - pos.entry_price) * pos.quantity
         else:
-            return pos.current_price <= pos.take_profit
+            tp_pnl = (pos.entry_price - pos.take_profit) * pos.quantity
+        
+        # Current unrealized profit
+        current_pnl = pos.unrealized_pnl
+        
+        # Trigger when current profit >= TP profit
+        return current_pnl >= tp_pnl
 
     def _save_state(self):
         """Save current state to file for persistence"""
