@@ -749,12 +749,10 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
     """
     The 'Hedge Fund' logic: 
     1. Smart Analysis (Auto Indicator Selection) -> 2. AI Verification -> 3. Execution
-    """
-    # IMMEDIATE CHECK: If bot is stopped, exit immediately
-    from routers.paper_trading import is_any_bot_running
-    if not is_any_bot_running():
-        return  # Bot stopped, skip this symbol
     
+    NOTE: Analysis ALWAYS runs for logging purposes.
+    Trade execution is controlled per-user based on bot status.
+    """
     # BLACKLIST CHECK: Skip symbols with low confidence history
     should_skip, skip_reason = should_skip_symbol(symbol)
     if should_skip:
@@ -1560,14 +1558,15 @@ async def job_strategy_cycle(redis_client: aioredis.Redis):
         # Refresh Config
         await update_dynamic_config()
         
-        # CHECK: Skip analysis if no user has their bot running
+        # NOTE: Analysis always runs for logging purposes, even without active bots
+        # Trade execution is controlled at the user level inside job_autonomous_trading
         from routers.paper_trading import is_any_bot_running, _user_bot_states
-        if not is_any_bot_running():
-            logger.info("⏸️ Analysis Cycle Skipped: No bots are currently running.")
-            return
-        
         active_users = [u for u, s in _user_bot_states.items() if s]
-        logger.info(f"🔄 Starting Analysis Cycle (Active Bots: {active_users})")
+        
+        if active_users:
+            logger.info(f"🔄 Starting Analysis Cycle (Active Bots: {active_users})")
+        else:
+            logger.info("🔄 Starting Analysis Cycle (Observation Mode - No Active Bots)")
         
         # 1. Dynamic Symbol Selection 
         # User Request: Scan ALL, Analyze ALL
