@@ -328,7 +328,11 @@ class LiveTradingService:
         stop_loss: Optional[float],
         take_profit: Optional[float]
     ):
-        """Place stop-loss and take-profit orders for live trading."""
+        """
+        Place stop-loss and take-profit orders for live trading.
+        Uses OCO order when both SL and TP are specified.
+        Falls back to separate orders if OCO fails.
+        """
         try:
             qty = Decimal(str(quantity))
             
@@ -336,33 +340,62 @@ class LiveTradingService:
             exit_side = "SELL" if side == "BUY" else "BUY"
             
             if stop_loss and take_profit:
-                # Use OCO order
-                await self._binance_service.place_oco_order(
-                    symbol=symbol,
-                    side=exit_side,
-                    quantity=qty,
-                    price=Decimal(str(take_profit)),  # TP
-                    stop_price=Decimal(str(stop_loss)),  # SL trigger
-                    stop_limit_price=Decimal(str(stop_loss * 0.99))  # SL limit (slightly below)
-                )
-                logger.info(f"🛡️ OCO order placed: {symbol} SL={stop_loss} TP={take_profit}")
+                # Try OCO order first (most efficient)
+                try:
+                    await self._binance_service.place_oco_order(
+                        symbol=symbol,
+                        side=exit_side,
+                        quantity=qty,
+                        price=Decimal(str(take_profit)),  # TP
+                        stop_price=Decimal(str(stop_loss)),  # SL trigger
+                        stop_limit_price=Decimal(str(stop_loss * 0.995))  # SL limit (0.5% slippage)
+                    )
+                    logger.info(f"🛡️ OCO order placed: {symbol} SL={stop_loss:.6f} TP={take_profit:.6f}")
+                except Exception as oco_error:
+                    # OCO failed, try separate orders
+                    logger.warning(f"OCO order failed for {symbol}: {oco_error}. Trying separate orders...")
+                    
+                    # Place SL order
+                    try:
+                        await self._binance_service.place_stop_loss_order(
+                            symbol=symbol,
+                            quantity=qty,
+                            stop_price=Decimal(str(stop_loss))
+                        )
+                        logger.info(f"🛑 Stop-loss placed: {symbol} @ {stop_loss:.6f}")
+                    except Exception as sl_error:
+                        logger.error(f"SL order failed for {symbol}: {sl_error}")
+                    
+                    # Place TP order (as limit order)
+                    try:
+                        await self._binance_service.place_limit_order(
+                            symbol=symbol,
+                            side=exit_side,
+                            quantity=qty,
+                            price=Decimal(str(take_profit))
+                        )
+                        logger.info(f"🎯 Take-profit placed: {symbol} @ {take_profit:.6f}")
+                    except Exception as tp_error:
+                        logger.error(f"TP order failed for {symbol}: {tp_error}")
+            
             elif stop_loss:
                 await self._binance_service.place_stop_loss_order(
                     symbol=symbol,
                     quantity=qty,
                     stop_price=Decimal(str(stop_loss))
                 )
-                logger.info(f"🛑 Stop-loss placed: {symbol} @ {stop_loss}")
+                logger.info(f"🛑 Stop-loss placed: {symbol} @ {stop_loss:.6f}")
+            
             elif take_profit:
                 await self._binance_service.place_take_profit_order(
                     symbol=symbol,
                     quantity=qty,
                     stop_price=Decimal(str(take_profit))
                 )
-                logger.info(f"🎯 Take-profit placed: {symbol} @ {take_profit}")
+                logger.info(f"🎯 Take-profit placed: {symbol} @ {take_profit:.6f}")
                 
         except Exception as e:
-            logger.error(f"Failed to place SL/TP orders: {e}")
+            logger.error(f"Failed to place SL/TP orders for {symbol}: {e}")
     
     async def _broadcast_trade(self, result: TradeResult):
         """Broadcast trade execution via Redis."""

@@ -610,42 +610,42 @@ class PaperTradingEngine:
     def _should_trigger_sl(self, pos: PaperPosition) -> bool:
         """
         Check if Stop Loss should trigger.
-        LOSS-BASED: Triggers when current loss <= SL loss (negative profit)
+        PRICE-BASED: Triggers when price crosses SL level.
+        
+        For BUY positions: Trigger when price <= SL
+        For SELL positions: Trigger when price >= SL
         """
         if not pos.stop_loss: 
             return False
         
-        # Calculate SL loss (profit at SL price - will be negative)
+        current_price = pos.current_price
+        
         if pos.side == OrderSide.BUY:
-            sl_pnl = (pos.stop_loss - pos.entry_price) * pos.quantity
+            # Long position: SL triggers when price falls below SL
+            return current_price <= pos.stop_loss
         else:
-            sl_pnl = (pos.entry_price - pos.stop_loss) * pos.quantity
-        
-        # Current unrealized profit (negative = loss)
-        current_pnl = pos.unrealized_pnl
-        
-        # Trigger when current profit <= SL profit (i.e., loss exceeds SL threshold)
-        return current_pnl <= sl_pnl
+            # Short position: SL triggers when price rises above SL
+            return current_price >= pos.stop_loss
 
     def _should_trigger_tp(self, pos: PaperPosition) -> bool:
         """
         Check if Take Profit should trigger.
-        PROFIT-BASED: Triggers when current profit >= TP profit
+        PRICE-BASED: Triggers when price crosses TP level.
+        
+        For BUY positions: Trigger when price >= TP
+        For SELL positions: Trigger when price <= TP
         """
         if not pos.take_profit: 
             return False
         
-        # Calculate TP profit (profit at TP price)
+        current_price = pos.current_price
+        
         if pos.side == OrderSide.BUY:
-            tp_pnl = (pos.take_profit - pos.entry_price) * pos.quantity
+            # Long position: TP triggers when price rises above TP
+            return current_price >= pos.take_profit
         else:
-            tp_pnl = (pos.entry_price - pos.take_profit) * pos.quantity
-        
-        # Current unrealized profit
-        current_pnl = pos.unrealized_pnl
-        
-        # Trigger when current profit >= TP profit
-        return current_pnl >= tp_pnl
+            # Short position: TP triggers when price falls below TP
+            return current_price <= pos.take_profit
 
     def _save_state(self):
         """Save current state to file for persistence"""
@@ -863,17 +863,15 @@ class PaperTradingEngine:
     def update_price(self, symbol: str, price: float):
         """
         Update market price for a symbol and check triggers.
-        This is the HEART of the engine.
+        This is the HEART of the engine - handles SL/TP triggers.
         """
         from decimal import Decimal
         cp = Decimal(str(price))
         self.prices[symbol] = cp
         
         # Check Pending Orders
-        # Iterate copy to allow modification
         for order in self.orders[:]:
             if order.status != OrderStatus.PENDING: continue
-            # Case-insensitive symbol check for orders
             if order.symbol.upper() != symbol.upper(): continue
             
             # Check Limit Logic
@@ -886,45 +884,35 @@ class PaperTradingEngine:
             if triggered:
                  self._fill_order(order, order.price)
 
-        # Check Positions - ONLY for SL/TP triggers
-        # Positions use keys like "BTCUSDT_uuid", so we need to find all matching the symbol
+        # Check Positions - SL/TP triggers
         positions_to_close = []
-        
         target_sym_upper = symbol.upper()
 
         for pos_key, pos in self.positions.items():
-            # Robust matching: Check if position's symbol matches target (insensitive)
-            # This fixes issues where position is "btcusdt" but update is "BTCUSDT"
+            # Case-insensitive symbol matching
             if pos.symbol.upper() != target_sym_upper:
                 continue
 
-            # DEBUG: Trace matching logic
-            print(f"DEBUG_TP_CHECK: Sym={pos.symbol} | CP={cp} | TP={pos.take_profit}")
-
-            # Update current price (ONLY update price, NO other logic)
+            # Update current price
             pos.current_price = cp
 
-            # Check Triggers - ONLY SL and TP (NO Trailing, NO Healing, NO other auto-close)
-            # Liquidation is kept for safety but should never trigger in Spot (liq_price = 0)
+            # Check Triggers (price-based)
             if self._should_trigger_liquidation(pos):
-                print(f"💥 LIQUIDATION TRIGGER {pos.symbol}: Price {cp} reached Liq {pos.liquidation_price}")
+                logger.info(f"💥 [{pos.symbol}] LIQUIDATION: Price {cp} hit Liq {pos.liquidation_price}")
                 positions_to_close.append((pos_key, "LIQUIDATION"))
             elif self._should_trigger_sl(pos):
-                pnl_pct = (cp - pos.entry_price) / pos.entry_price * 100
-                print(f"🛑 STOP LOSS TRIGGER {pos.symbol}: Price {cp} <= SL {pos.stop_loss} | PnL: {pnl_pct:.2f}%")
+                pnl_pct = float((cp - pos.entry_price) / pos.entry_price * 100)
+                logger.info(f"🛑 [{pos.symbol}] STOP LOSS: Price {cp} <= SL {pos.stop_loss} | PnL: {pnl_pct:.2f}%")
                 positions_to_close.append((pos_key, "STOP_LOSS"))
             elif self._should_trigger_tp(pos):
-                print(f"🎯 TAKE PROFIT TRIGGER {pos.symbol}: Price {cp} >= TP {pos.take_profit}")
+                pnl_pct = float((cp - pos.entry_price) / pos.entry_price * 100)
+                logger.info(f"🎯 [{pos.symbol}] TAKE PROFIT: Price {cp} >= TP {pos.take_profit} | PnL: {pnl_pct:.2f}%")
                 positions_to_close.append((pos_key, "TAKE_PROFIT"))
-            else:
-                 # Debug why it didn't trigger if TP exists
-                 if pos.take_profit:
-                     diff = cp - pos.take_profit
-                     print(f"DEBUG_TP_FAIL: CP={cp} < TP={pos.take_profit} ? Diff={diff} | Side={pos.side}")
         
-        # Close triggered positions
+        # Close triggered positions (thread-safe)
         for pos_key, reason in positions_to_close:
-            self._close_position(pos_key, reason)
+            if pos_key in self.positions:  # Double-check before closing
+                self._close_position(pos_key, reason)
         
         # Save state after price update
         # Check if we touched any positions for this symbol
