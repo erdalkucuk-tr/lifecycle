@@ -278,10 +278,20 @@ class PredictionEngine:
         except Exception as e:
             logger.error(f"Failed to store predictions: {e}")
     
-    async def validate_predictions(self, symbol: str, actual_candles: List[dict]) -> Optional[float]:
+    async def validate_predictions(
+        self, 
+        symbol: str, 
+        actual_candles: List[dict],
+        trading_fee_pct: float = 0.001  # Default 0.1% (Binance maker fee)
+    ) -> Optional[float]:
         """
         Validate past predictions against actual prices.
-        Returns accuracy score (0-1).
+        
+        ACCURACY RULE:
+        - If prediction error > trading_fee_pct, prediction FAILED
+        - If prediction error <= trading_fee_pct, prediction SUCCESS
+        
+        Returns accuracy score (0-1) = success_count / total_count
         """
         try:
             r = await self._get_redis()
@@ -298,8 +308,8 @@ class PredictionEngine:
             prediction_dict = json.loads(pred_data)
             
             # Calculate accuracy for each validated minute
-            total_accuracy = 0.0
-            validated_count = 0
+            success_count = 0
+            total_count = 0
             
             for pred in prediction_dict.get("predictions", []):
                 pred_ts = pred["timestamp"]
@@ -307,26 +317,34 @@ class PredictionEngine:
                 # Find matching actual candle
                 for candle in actual_candles:
                     if abs(candle["timestamp"] - pred_ts) < 60:  # Within 1 minute
-                        # Calculate accuracy
+                        # Calculate error
                         pred_close = pred["predicted"]["close"]
                         actual_close = candle["close"]
                         
-                        # Accuracy = 1 - (error percentage)
                         error_pct = abs(pred_close - actual_close) / actual_close
-                        accuracy = max(0, 1 - (error_pct * 10))  # Scale error
                         
-                        total_accuracy += accuracy
-                        validated_count += 1
+                        # ACCURACY RULE: Error must be less than trading fee
+                        # If error > fee, you'd lose money even with correct direction
+                        if error_pct <= trading_fee_pct:
+                            success_count += 1
+                        
+                        total_count += 1
                         break
             
-            if validated_count == 0:
+            if total_count == 0:
                 return None
             
-            overall_accuracy = total_accuracy / validated_count
+            # Accuracy = percentage of predictions within fee threshold
+            overall_accuracy = success_count / total_count
+            
+            # Log detailed result
+            logger.info(f"🔮 [{symbol}] Prediction validation: {success_count}/{total_count} success ({overall_accuracy*100:.1f}%), fee threshold: {trading_fee_pct*100:.2f}%")
             
             # Update stored prediction with accuracy
             prediction_dict["overall_accuracy"] = overall_accuracy
-            prediction_dict["validated_count"] = validated_count
+            prediction_dict["validated_count"] = total_count
+            prediction_dict["success_count"] = success_count
+            prediction_dict["trading_fee_pct"] = trading_fee_pct
             await r.set(active_key, json.dumps(prediction_dict), ex=7200)
             
             # Store accuracy history
