@@ -287,31 +287,49 @@ async def fetch_candles(symbol: str, limit: int = 100) -> pd.DataFrame:
     Fetches valid OHLCV data for Market Brain analysis.
     
     Priority:
-    1. Try Redis (populated by Rust WebSocket) - NO API CALL
+    1. Try Redis history (populated by Rust executor on startup) - NO API CALL
     2. Fallback to REST API if Redis unavailable
     """
     from redis import asyncio as aioredis
     from constants import REDIS_URL
+    import json
     
-    # Try Redis first (WebSocket data from Rust executor)
+    # Try Redis first - historical data from Rust executor
     try:
         redis = aioredis.from_url(REDIS_URL, decode_responses=True)
-        redis_key = f"kline:{symbol.upper()}:1h"
-        kline_json = await redis.get(redis_key)
+        
+        # Get historical klines from Redis list
+        redis_key = f"klines:{symbol.upper()}:1h:history"
+        klines_json = await redis.lrange(redis_key, -limit, -1)  # Get last N items
         await redis.close()
         
-        if kline_json:
-            import json
-            kline_data = json.loads(kline_json)
-            # Single kline from WebSocket - need historical data for analysis
-            # WebSocket gives real-time updates, but we need history
-            # For now, if Redis has data, it's just the latest candle
-            # Full historical data still needs REST API or batch Redis storage
-            logger.debug(f"📊 Redis kline found for {symbol}")
+        if klines_json and len(klines_json) >= 50:  # Need at least 50 candles for analysis
+            # Parse JSON klines
+            klines = [json.loads(k) for k in klines_json]
+            
+            # Convert to DataFrame
+            df = pd.DataFrame([{
+                'time': k['open_time'],
+                'open': k['open'],
+                'high': k['high'],
+                'low': k['low'],
+                'close': k['close'],
+                'volume': k['volume'],
+                'close_time': k['close_time'],
+                'q_vol': k.get('quote_volume', 0),
+                'trades': k.get('trades', 0),
+                'tb_base': 0,
+                'tb_quote': 0,
+                'ignore': 0
+            } for k in klines])
+            
+            logger.debug(f"📊 Redis klines used for {symbol}: {len(df)} candles (NO API CALL)")
+            return df
+            
     except Exception as e:
-        logger.debug(f"Redis kline lookup failed: {e}")
+        logger.debug(f"Redis kline lookup failed for {symbol}: {e}")
     
-    # Use REST API (with rate limiting)
+    # Fallback to REST API (with rate limiting)
     limiter = get_global_limiter()
     await limiter.check_analysis_request(weight=2)
     

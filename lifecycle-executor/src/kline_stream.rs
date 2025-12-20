@@ -268,6 +268,114 @@ impl KlineStreamManager {
 }
 
 // ============================================================================
+// Historical Kline Loader (One-time REST API call on startup)
+// ============================================================================
+
+/// Fetch historical klines from Binance REST API and store in Redis
+/// This is called ONCE on startup to populate the cache before WebSocket takes over
+pub async fn load_historical_klines(
+    store: Arc<KlineStore>,
+    redis_url: &str,
+    symbols: &[String],
+    intervals: &[String],
+    limit: usize,
+) -> Result<usize, Box<dyn std::error::Error + Send + Sync>> {
+    info!("📥 Loading historical klines for {} symbols...", symbols.len());
+    
+    let redis_client = redis::Client::open(redis_url)?;
+    let mut redis_conn = redis_client.get_async_connection().await?;
+    let http_client = reqwest::Client::new();
+    
+    let mut total_loaded = 0;
+    
+    for symbol in symbols {
+        for interval in intervals {
+            match fetch_klines_from_api(&http_client, symbol, interval, limit).await {
+                Ok(klines) => {
+                    let count = klines.len();
+                    
+                    // Store each kline in local store and Redis
+                    for kline in klines {
+                        store.update(kline.clone()).await;
+                        
+                        // Store in Redis as list
+                        let redis_key = format!("klines:{}:{}:history", symbol, interval);
+                        let kline_json = serde_json::to_string(&kline).unwrap_or_default();
+                        
+                        let _: Result<(), _> = redis::cmd("RPUSH")
+                            .arg(&redis_key)
+                            .arg(&kline_json)
+                            .query_async(&mut redis_conn)
+                            .await;
+                    }
+                    
+                    // Set TTL for the history key (24 hours)
+                    let redis_key = format!("klines:{}:{}:history", symbol, interval);
+                    let _: Result<(), _> = redis::cmd("EXPIRE")
+                        .arg(&redis_key)
+                        .arg(86400)
+                        .query_async(&mut redis_conn)
+                        .await;
+                    
+                    total_loaded += count;
+                    debug!("✅ Loaded {} klines for {}:{}", count, symbol, interval);
+                }
+                Err(e) => {
+                    warn!("⚠️ Failed to load klines for {}:{}: {}", symbol, interval, e);
+                }
+            }
+            
+            // Small delay to avoid rate limiting (100ms between requests)
+            tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+        }
+    }
+    
+    info!("📥 Historical kline loading complete: {} total candles", total_loaded);
+    Ok(total_loaded)
+}
+
+/// Fetch klines from Binance REST API
+async fn fetch_klines_from_api(
+    client: &reqwest::Client,
+    symbol: &str,
+    interval: &str,
+    limit: usize,
+) -> Result<Vec<Kline>, Box<dyn std::error::Error + Send + Sync>> {
+    let url = format!(
+        "https://api.binance.com/api/v3/klines?symbol={}&interval={}&limit={}",
+        symbol.to_uppercase(),
+        interval,
+        limit
+    );
+    
+    let response = client.get(&url).send().await?;
+    let data: Vec<Vec<serde_json::Value>> = response.json().await?;
+    
+    let klines: Vec<Kline> = data.iter().filter_map(|row| {
+        if row.len() < 11 {
+            return None;
+        }
+        
+        Some(Kline {
+            symbol: symbol.to_uppercase(),
+            interval: interval.to_string(),
+            open_time: row[0].as_i64().unwrap_or(0),
+            open: row[1].as_str().and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            high: row[2].as_str().and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            low: row[3].as_str().and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            close: row[4].as_str().and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            volume: row[5].as_str().and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            close_time: row[6].as_i64().unwrap_or(0),
+            quote_volume: row[7].as_str().and_then(|s| s.parse().ok()).unwrap_or(0.0),
+            trades: row[8].as_i64().unwrap_or(0),
+            is_closed: true, // Historical candles are always closed
+        })
+    }).collect();
+    
+    Ok(klines)
+}
+
+// ============================================================================
 // Start Kline Stream Task
 // ============================================================================
 
@@ -278,6 +386,23 @@ pub async fn start_kline_stream_task(
 ) {
     let intervals = vec!["1h".to_string(), "15m".to_string(), "1d".to_string()];
     
+    // STEP 1: Load historical data ONCE on startup
+    match load_historical_klines(
+        store.clone(),
+        &redis_url,
+        &symbols,
+        &intervals,
+        100, // Load last 100 candles per symbol/interval
+    ).await {
+        Ok(count) => {
+            info!("✅ Historical klines loaded: {} candles", count);
+        }
+        Err(e) => {
+            error!("❌ Failed to load historical klines: {}", e);
+        }
+    }
+    
+    // STEP 2: Start WebSocket for real-time updates
     loop {
         let manager = KlineStreamManager::new(
             store.clone(),
