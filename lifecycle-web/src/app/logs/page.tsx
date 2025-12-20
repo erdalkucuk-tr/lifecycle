@@ -417,39 +417,8 @@ export default function LogsPage() {
 
     if (isLoading) return <div className="min-h-screen bg-binance-black flex items-center justify-center"><RefreshCw className="animate-spin text-binance-yellow" size={40} /></div>;
 
-    // Bot not running - show warning
-    if (!botRunning) {
-        return (
-            <div className="min-h-screen bg-binance-black text-white">
-                <header className="fixed top-0 left-0 right-0 z-50 bg-binance-black/95 border-b border-binance-gray">
-                    <div className="flex items-center justify-between px-4 py-3">
-                        <div className="flex items-center gap-4">
-                            <button onClick={() => router.push("/dashboard")} className="p-2 hover:bg-binance-gray rounded-lg"><ArrowLeft size={20} /></button>
-                            <div className="flex items-center gap-2"><ScrollText className="text-binance-yellow" size={24} /><h1 className="text-xl font-bold">AI Analiz Logları</h1></div>
-                        </div>
-                    </div>
-                </header>
-                <main className="pt-20 px-4 pb-8">
-                    <div className="flex flex-col items-center justify-center min-h-[400px] bg-binance-gray/30 border border-binance-gray rounded-xl p-8">
-                        <div className="w-20 h-20 rounded-full bg-orange-500/10 flex items-center justify-center mb-6">
-                            <AlertTriangle size={40} className="text-orange-500" />
-                        </div>
-                        <h2 className="text-2xl font-bold mb-2">Bot Başlatılmalı</h2>
-                        <p className="text-gray-400 text-center max-w-md mb-6">
-                            AI analiz loglarını görüntüleyebilmek için önce trading botunu başlatmanız gerekmektedir.
-                        </p>
-                        <button
-                            onClick={() => router.push("/dashboard")}
-                            className="flex items-center gap-2 px-6 py-3 bg-binance-yellow hover:bg-binance-yellow/90 text-black font-bold rounded-lg transition-all"
-                        >
-                            <Bot size={18} />
-                            Dashboard'a Git ve Botu Başlat
-                        </button>
-                    </div>
-                </main>
-            </div>
-        );
-    }
+    // NOTE: Logs are now always visible - analysis runs continuously in "Observation Mode"
+    // even without active bots. This allows users to see market analysis at all times.
 
     // Count YES and NO decisions
     const yesCount = logs.filter(l => l.signal?.includes('YES')).length;
