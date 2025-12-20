@@ -146,19 +146,27 @@ DEFAULT_SIMULATION_BALANCE = 300  # Default simulation balance in USDT
 FUTURES_DEFAULT_LEVERAGE = 125    # Default leverage for Futures (125%)
 
 # =============================================================================
-# FILTERS
+# FILTERS - All toggleable (default: enabled)
 # =============================================================================
+# Filter thresholds
 MIN_TRADE_CONFIDENCE = 0.60       # Minimum AI confidence score (60%)
-VOL_1H_THRESHOLD = 0.5            # 1-hour volatility threshold (0.5%)
-VOL_1M_THRESHOLD = 1.0            # 1-month volatility threshold (1%)
+VOL_3H_THRESHOLD = 0.15           # 3-hour volatility threshold (0.15%)
+VOL_1M_THRESHOLD = 1.0            # 1-month movement threshold (1%)
 RSI_BUY_MIN = 15                  # RSI lower bound for buying
 RSI_BUY_MAX = 85                  # RSI upper bound for buying
-ENABLE_BACKTEST_FILTER = True     # Enable backtest filter
-ENABLE_NEWS_FILTER = True         # Enable news filter
-ENABLE_CALENDAR_FILTER = True     # Enable calendar filter
-ENABLE_TREND_FILTER = True        # Enable trend filter
-ENABLE_PREDICTION_FILTER = True   # Enable 60-min prediction accuracy filter
 BACKTEST_DAYS = 90                # Backtest period in days
+
+# Filter toggles - All enabled by default
+ENABLE_MOVEMENT_FILTER = True     # Filter 0: 30-day movement check
+ENABLE_VOLATILITY_FILTER = True   # Filter 1: 3-hour volatility check
+ENABLE_CONFIDENCE_FILTER = True   # Filter 2: Minimum confidence score
+ENABLE_MARKET_CONDITION_FILTER = True  # Filter 3: Market condition check
+ENABLE_RSI_FILTER = True          # Filter 4: RSI boundaries check
+ENABLE_BACKTEST_FILTER = True     # Filter 5: 3-month backtest check
+ENABLE_NEWS_FILTER = True         # Filter 6: AI news sentiment check
+ENABLE_CALENDAR_FILTER = True     # Filter 7: Calendar events check
+ENABLE_TREND_FILTER = True        # Filter 8: Multi-timeframe trend check
+ENABLE_PREDICTION_FILTER = True   # Filter 9: 60-min prediction accuracy
 
 # =============================================================================
 # TIMING

@@ -805,77 +805,88 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         # =====================================================================
         # FILTER 0: 1-MONTH MOVEMENT CHECK (Is there activity?)
         # Purpose: Skip dead/stagnant symbols with no significant price movement
+        # Toggle: ENABLE_MOVEMENT_FILTER
         # =====================================================================
-        has_movement = False
-        try:
-            df_daily = await fetch_candles_1d(symbol, limit=30)
-            if len(df_daily) >= 20:
-                # Calculate daily range percentage: (High - Low) / Open
-                df_daily['range_pct'] = (df_daily['high'] - df_daily['low']) / df_daily['open']
-                avg_daily_vol = df_daily['range_pct'].mean()
-                
-                # Threshold: 1% minimum average daily range to consider "active"
-                vol_1m_thresh = get_conf("VOL_1M_THRESHOLD", 0.01)
-                if avg_daily_vol >= vol_1m_thresh:
-                    has_movement = True
-                    filters["movement_1m"] = {"passed": True, "value": f"%{avg_daily_vol*100:.1f}"}
-                else:
-                    filters["movement_1m"] = {"passed": False, "value": f"%{avg_daily_vol*100:.1f}"}
-        except Exception as e:
-            filters["movement_1m"] = {"passed": False, "value": "Err"}
-            logger.warning(f"Failed to check 1M movement for {symbol}: {e}")
+        has_movement = True  # Default to pass if disabled
+        enable_movement = get_conf("ENABLE_MOVEMENT_FILTER", True)
         
-        # If no movement in 30 days, skip this symbol
-        if not has_movement:
-            _log_analysis_summary(symbol, score, filters, "NO", None)
-            return
+        if enable_movement:
+            has_movement = False
+            try:
+                df_daily = await fetch_candles_1d(symbol, limit=30)
+                if len(df_daily) >= 20:
+                    df_daily['range_pct'] = (df_daily['high'] - df_daily['low']) / df_daily['open']
+                    avg_daily_vol = df_daily['range_pct'].mean()
+                    
+                    vol_1m_thresh = get_conf("VOL_1M_THRESHOLD", 0.01)
+                    if avg_daily_vol >= vol_1m_thresh:
+                        has_movement = True
+                        filters["movement_1m"] = {"passed": True, "value": f"%{avg_daily_vol*100:.1f}"}
+                    else:
+                        filters["movement_1m"] = {"passed": False, "value": f"%{avg_daily_vol*100:.1f}"}
+            except Exception as e:
+                filters["movement_1m"] = {"passed": False, "value": "Err"}
+                logger.warning(f"Failed to check 1M movement for {symbol}: {e}")
+            
+            if not has_movement:
+                _log_analysis_summary(symbol, score, filters, "NO", None)
+                return
+        else:
+            filters["movement_1m"] = {"passed": True, "value": "OFF"}
 
         # =====================================================================
         # FILTER 1: 3-HOUR VOLATILITY
+        # Toggle: ENABLE_VOLATILITY_FILTER
         # =====================================================================
-        try:
-            price_3h_ago = float(df['close'].iloc[-4])
-            current_price_float = float(current_price)
-            price_change_3h = abs((current_price_float - price_3h_ago) / price_3h_ago * 100)
-            
-            vol_3h_thresh = get_conf("VOL_3H_THRESHOLD", 0.15)
-            filter1_passed = price_change_3h >= vol_3h_thresh
-            filters["volatility_3h"] = {"passed": filter1_passed, "value": f"%{price_change_3h:.2f}"}
-        except Exception as e:
-            filters["volatility_3h"] = {"passed": False, "value": "Hata"}
+        enable_volatility = get_conf("ENABLE_VOLATILITY_FILTER", True)
         
-        if not filters["volatility_3h"]["passed"]:
-            _log_analysis_summary(symbol, score, filters, "NO", None)
-            return
+        if enable_volatility:
+            try:
+                price_3h_ago = float(df['close'].iloc[-4])
+                current_price_float = float(current_price)
+                price_change_3h = abs((current_price_float - price_3h_ago) / price_3h_ago * 100)
+                
+                vol_3h_thresh = get_conf("VOL_3H_THRESHOLD", 0.15)
+                filter1_passed = price_change_3h >= vol_3h_thresh
+                filters["volatility_3h"] = {"passed": filter1_passed, "value": f"%{price_change_3h:.2f}"}
+            except Exception as e:
+                filter1_passed = False
+                filters["volatility_3h"] = {"passed": False, "value": "Err"}
+            
+            if not filter1_passed:
+                _log_analysis_summary(symbol, score, filters, "NO", None)
+                return
+        else:
+            filters["volatility_3h"] = {"passed": True, "value": "OFF"}
         
         # =====================================================================
         # FILTER 2: MINIMUM CONFIDENCE SCORE (70%)
+        # Toggle: ENABLE_CONFIDENCE_FILTER
         # =====================================================================
-        # Score is between -2.0 and 2.0. Confidence pct is normalized? 
-        # Actually in Scheduler: confidence_pct = abs(score) (Lines 270-272)
-        # So we check if score > threshold
+        enable_confidence = get_conf("ENABLE_CONFIDENCE_FILTER", True)
         min_conf_thresh = get_conf("MIN_TRADE_CONFIDENCE", 0.70)
         filter2_passed = confidence_pct >= min_conf_thresh
         filters["confidence"] = {"passed": filter2_passed, "value": f"%{confidence_pct*100:.0f}"}
         
         # BLACKLIST MANAGEMENT: Track low confidence symbols
-        if confidence_pct < BLACKLIST_CONFIDENCE_THRESHOLD:  # Below threshold = Add to blacklist
+        if confidence_pct < BLACKLIST_CONFIDENCE_THRESHOLD:
             add_to_blacklist(symbol, confidence_pct)
-        elif filter2_passed:  # Passed 70% threshold = Remove from blacklist
+        elif filter2_passed:
             remove_from_blacklist(symbol)
         
-        if not filter2_passed:
+        if enable_confidence and not filter2_passed:
             _log_analysis_summary(symbol, score, filters, "NO", None)
             return market_cond
         
         # =====================================================================
         # FILTER 3: MARKET CONDITION (Only skip LOW_VOLATILITY)
-        # RANGING is allowed - trend filter will be skipped for it
+        # Toggle: ENABLE_MARKET_CONDITION_FILTER
         # =====================================================================
+        enable_market = get_conf("ENABLE_MARKET_CONDITION_FILTER", True)
         filter3_passed = market_cond != MarketCondition.LOW_VOLATILITY
         filters["market_condition"] = {"passed": filter3_passed, "value": market_cond.value[:8]}
         
-        if not filter3_passed:
+        if enable_market and not filter3_passed:
             _log_analysis_summary(symbol, score, filters, "NO", None)
             return market_cond
         
@@ -893,7 +904,9 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         
         # =====================================================================
         # FILTER 4: RSI CHECK
+        # Toggle: ENABLE_RSI_FILTER
         # =====================================================================
+        enable_rsi = get_conf("ENABLE_RSI_FILTER", True)
         rsi_val = 50
         for i in analysis_result.indicator_results:
             if i.indicator_id == 'rsi':
@@ -902,7 +915,7 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         
         rsi_buy_min = get_conf("RSI_BUY_MIN", 15)
         rsi_buy_max = get_conf("RSI_BUY_MAX", 85)
-        rsi_ok = True  # Default to True
+        rsi_ok = True  # Default to pass
         
         if trade_signal == OrderSide.BUY and rsi_val < rsi_buy_min:
             rsi_ok = False
@@ -913,8 +926,7 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         
         filters["rsi"] = {"passed": rsi_ok, "value": f"{rsi_val:.0f}"}
         
-        # BYPASS if High Vol 1M
-        if not rsi_ok and not is_high_vol_1m:
+        if enable_rsi and not rsi_ok:
             _log_analysis_summary(symbol, score, filters, "NO", trade_signal.value)
             return market_cond
 
