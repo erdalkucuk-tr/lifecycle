@@ -133,9 +133,11 @@ class RateLimiter:
                 await asyncio.sleep(wait)
 
 # ============================================================================
-# BINANCE SPECIFIC LIMITER
+# BINANCE SPECIFIC LIMITER (Per-User for Trading)
 # ============================================================================
 class BinanceRateLimiter:
+    """Per-user rate limiter for individual trading operations."""
+    
     def __init__(self, user_id: str):
         self.user_id = user_id
         self.limiter = _get_limiter()
@@ -143,10 +145,8 @@ class BinanceRateLimiter:
 
     async def check_request(self, weight: int = 1):
         """
-        Check general request limit (1200 / min).
+        Check general request limit (6000 / min per user).
         """
-        # Window: 60 seconds
-        # Limit: 1200
         await self.limiter.wait_for_token(
             f"{self.key_prefix}:req", 
             limit=BINANCE_REQUEST_WEIGHT_LIMIT, 
@@ -158,20 +158,79 @@ class BinanceRateLimiter:
         """
         Check order placement limit (10s and 24h limits).
         """
-        # 1. 10 Second Limit (e.g. 50 orders)
         await self.limiter.wait_for_token(
             f"{self.key_prefix}:ord10s", 
             limit=BINANCE_ORDER_LIMIT_10S, 
             window=10, 
             weight=1
         )
-        # 2. Daily Limit (if strict tracking needed) means 160k
-        # checking this constantly might be overkill for redis, skipping for now unless high freq.
+
+
+# ============================================================================
+# GLOBAL SYSTEM LIMITER (Shared analysis - All users share server IP)
+# ============================================================================
+class GlobalSystemLimiter:
+    """
+    Global rate limiter for shared/system operations.
+    Used for: Symbol analysis, price fetching, market data.
+    All users share this limit because they use the same server IP.
+    """
+    
+    def __init__(self):
+        self.limiter = _get_limiter()
+        self.key_prefix = "rl:binance:SYSTEM"
+    
+    async def check_analysis_request(self, weight: int = 1):
+        """
+        Check system-wide analysis request limit.
+        This is shared across ALL users since we use one server IP.
+        """
+        await self.limiter.wait_for_token(
+            f"{self.key_prefix}:analysis", 
+            limit=BINANCE_REQUEST_WEIGHT_LIMIT,  # 6000/min for entire system
+            window=60, 
+            weight=weight
+        )
+    
+    async def check_data_request(self, weight: int = 1):
+        """
+        Check for price/ticker data requests.
+        """
+        await self.limiter.wait_for_token(
+            f"{self.key_prefix}:data", 
+            limit=BINANCE_REQUEST_WEIGHT_LIMIT,
+            window=60, 
+            weight=weight
+        )
+    
+    async def get_usage(self) -> dict:
+        """Get current usage stats for monitoring."""
+        try:
+            r = await self.limiter._get_redis()
+            import time
+            bucket = int(time.time() // 60)
+            
+            analysis_key = f"{self.key_prefix}:analysis:{bucket}"
+            data_key = f"{self.key_prefix}:data:{bucket}"
+            
+            analysis_used = await r.get(analysis_key) or 0
+            data_used = await r.get(data_key) or 0
+            
+            return {
+                "analysis_weight_used": int(analysis_used),
+                "data_weight_used": int(data_used),
+                "limit": BINANCE_REQUEST_WEIGHT_LIMIT,
+                "remaining": BINANCE_REQUEST_WEIGHT_LIMIT - int(analysis_used) - int(data_used)
+            }
+        except:
+            return {"error": "Could not fetch usage"}
+
 
 # ============================================================================
 # SINGLETON
 # ============================================================================
 _limiter_instance = None
+_global_limiter_instance = None
 
 def _get_limiter() -> RateLimiter:
     global _limiter_instance
@@ -180,7 +239,16 @@ def _get_limiter() -> RateLimiter:
     return _limiter_instance
 
 def get_binance_limiter(user_id: str) -> BinanceRateLimiter:
+    """Get per-user rate limiter for trading operations."""
     return BinanceRateLimiter(user_id)
 
-# Export global instance
+def get_global_limiter() -> GlobalSystemLimiter:
+    """Get global system limiter for shared analysis operations."""
+    global _global_limiter_instance
+    if _global_limiter_instance is None:
+        _global_limiter_instance = GlobalSystemLimiter()
+    return _global_limiter_instance
+
+# Export instances
 rate_limiter = _get_limiter()
+global_limiter = get_global_limiter()

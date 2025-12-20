@@ -47,6 +47,7 @@ from services.key_manager import get_user_keys
 from services.binance_trading import BinanceTradingService
 from services.balance_manager import BalanceManager
 from services.futures_trading import FuturesCalculator, FuturesPositionManager, get_futures_position_manager
+from services.rate_limiter import get_global_limiter
 
 logger = logging.getLogger("scheduler")
 logger.setLevel(logging.INFO)
@@ -283,6 +284,10 @@ async def fetch_top_volume_pairs(limit: int = 10) -> List[str]:
 
 async def fetch_candles(symbol: str, limit: int = 100) -> pd.DataFrame:
     """Fetches valid OHLCV data for Market Brain analysis."""
+    # Rate limit check (weight=2 for klines with limit<=100)
+    limiter = get_global_limiter()
+    await limiter.check_analysis_request(weight=2)
+    
     url = f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1h&limit={limit}"
     async with httpx.AsyncClient() as client:
         resp = await client.get(url)
@@ -302,6 +307,10 @@ async def fetch_candles(symbol: str, limit: int = 100) -> pd.DataFrame:
 
 async def fetch_candles_15m(symbol: str, limit: int = 10) -> pd.DataFrame:
     """Fetches 15-minute candles for short-term volatility check."""
+    # Rate limit check (weight=2)
+    limiter = get_global_limiter()
+    await limiter.check_analysis_request(weight=2)
+    
     url = f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=15m&limit={limit}"
     async with httpx.AsyncClient() as client:
         resp = await client.get(url)
@@ -320,6 +329,10 @@ async def fetch_candles_15m(symbol: str, limit: int = 10) -> pd.DataFrame:
 
 async def fetch_candles_1d(symbol: str, limit: int = 30) -> pd.DataFrame:
     """Fetches Daily candles for 1-month volatility check."""
+    # Rate limit check (weight=2)
+    limiter = get_global_limiter()
+    await limiter.check_analysis_request(weight=2)
+    
     url = f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval=1d&limit={limit}"
     async with httpx.AsyncClient() as client:
         resp = await client.get(url)
