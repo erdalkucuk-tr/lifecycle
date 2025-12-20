@@ -319,6 +319,10 @@ async def handle_command(conn: WebSocketConnection, command: str, data: dict) ->
     elif command == "EXECUTE_VIA_RUST":
         return await handle_execute_via_rust(conn, data)
     
+    # SuperAdmin - Rate Limit Stats
+    elif command == "GET_RATE_LIMIT_STATS":
+        return await handle_get_rate_limit_stats(conn, data)
+    
     # Fallback to old endpoint for other commands
     else:
         raise ValueError(f"Unknown command: {command}")
@@ -941,3 +945,21 @@ async def handle_execute_via_rust(conn: WebSocketConnection, data: dict) -> dict
     
     return result
 
+
+async def handle_get_rate_limit_stats(conn: WebSocketConnection, data: dict) -> dict:
+    """
+    Handle GET_RATE_LIMIT_STATS command - SuperAdmin only.
+    Returns Binance API usage statistics at minute, hourly, and daily intervals.
+    """
+    from services.rate_limiter import get_global_limiter
+    
+    # Check if user is SuperAdmin (optional - for security)
+    # For now, we allow all authenticated users to see stats
+    
+    limiter = get_global_limiter()
+    stats = await limiter.get_usage_stats()
+    
+    return {
+        "type": "RATE_LIMIT_STATS",
+        "data": stats
+    }

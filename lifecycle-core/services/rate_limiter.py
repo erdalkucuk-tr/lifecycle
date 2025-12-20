@@ -174,7 +174,17 @@ class GlobalSystemLimiter:
     Global rate limiter for shared/system operations.
     Used for: Symbol analysis, price fetching, market data.
     All users share this limit because they use the same server IP.
+    
+    Tracks usage at multiple intervals:
+    - Per Minute: 6000 weight (Binance limit)
+    - Per Hour: 360,000 weight (60 * 6000)
+    - Per Day: 8,640,000 weight (24 * 360,000)
     """
+    
+    # Limits
+    LIMIT_PER_MINUTE = 6000
+    LIMIT_PER_HOUR = 360000      # 6000 * 60
+    LIMIT_PER_DAY = 8640000      # 360000 * 24
     
     def __init__(self):
         self.limiter = _get_limiter()
@@ -185,45 +195,117 @@ class GlobalSystemLimiter:
         Check system-wide analysis request limit.
         This is shared across ALL users since we use one server IP.
         """
+        # Check minute limit (primary)
         await self.limiter.wait_for_token(
-            f"{self.key_prefix}:analysis", 
-            limit=BINANCE_REQUEST_WEIGHT_LIMIT,  # 6000/min for entire system
+            f"{self.key_prefix}:analysis:min", 
+            limit=self.LIMIT_PER_MINUTE,
             window=60, 
             weight=weight
         )
+        
+        # Also track hourly (non-blocking, just increment)
+        await self._increment_counter(f"{self.key_prefix}:analysis:hour", weight, 3600)
+        
+        # Also track daily (non-blocking, just increment)
+        await self._increment_counter(f"{self.key_prefix}:analysis:day", weight, 86400)
     
     async def check_data_request(self, weight: int = 1):
         """
         Check for price/ticker data requests.
         """
         await self.limiter.wait_for_token(
-            f"{self.key_prefix}:data", 
-            limit=BINANCE_REQUEST_WEIGHT_LIMIT,
+            f"{self.key_prefix}:data:min", 
+            limit=self.LIMIT_PER_MINUTE,
             window=60, 
             weight=weight
         )
+        
+        # Track hourly and daily
+        await self._increment_counter(f"{self.key_prefix}:data:hour", weight, 3600)
+        await self._increment_counter(f"{self.key_prefix}:data:day", weight, 86400)
     
-    async def get_usage(self) -> dict:
-        """Get current usage stats for monitoring."""
+    async def _increment_counter(self, key: str, weight: int, ttl: int):
+        """Increment a counter with TTL (non-blocking tracking)."""
         try:
             r = await self.limiter._get_redis()
-            import time
-            bucket = int(time.time() // 60)
+            bucket = int(time.time() // ttl)
+            bucket_key = f"{key}:{bucket}"
             
-            analysis_key = f"{self.key_prefix}:analysis:{bucket}"
-            data_key = f"{self.key_prefix}:data:{bucket}"
+            pipe = r.pipeline()
+            pipe.incrby(bucket_key, weight)
+            pipe.expire(bucket_key, ttl + 60)  # Slight buffer
+            await pipe.execute()
+        except Exception:
+            pass  # Non-critical tracking
+    
+    async def get_usage_stats(self) -> dict:
+        """
+        Get comprehensive usage stats for SuperAdmin dashboard.
+        Returns minute, hourly, and daily usage.
+        """
+        try:
+            r = await self.limiter._get_redis()
+            now = time.time()
             
-            analysis_used = await r.get(analysis_key) or 0
-            data_used = await r.get(data_key) or 0
+            # Calculate bucket keys
+            minute_bucket = int(now // 60)
+            hour_bucket = int(now // 3600)
+            day_bucket = int(now // 86400)
+            
+            # Analysis usage
+            analysis_min = await r.get(f"{self.key_prefix}:analysis:min:{minute_bucket}") or 0
+            analysis_hour = await r.get(f"{self.key_prefix}:analysis:hour:{hour_bucket}") or 0
+            analysis_day = await r.get(f"{self.key_prefix}:analysis:day:{day_bucket}") or 0
+            
+            # Data usage
+            data_min = await r.get(f"{self.key_prefix}:data:min:{minute_bucket}") or 0
+            data_hour = await r.get(f"{self.key_prefix}:data:hour:{hour_bucket}") or 0
+            data_day = await r.get(f"{self.key_prefix}:data:day:{day_bucket}") or 0
+            
+            # Calculate totals
+            total_min = int(analysis_min) + int(data_min)
+            total_hour = int(analysis_hour) + int(data_hour)
+            total_day = int(analysis_day) + int(data_day)
             
             return {
-                "analysis_weight_used": int(analysis_used),
-                "data_weight_used": int(data_used),
-                "limit": BINANCE_REQUEST_WEIGHT_LIMIT,
-                "remaining": BINANCE_REQUEST_WEIGHT_LIMIT - int(analysis_used) - int(data_used)
+                "minute": {
+                    "analysis": int(analysis_min),
+                    "data": int(data_min),
+                    "total": total_min,
+                    "limit": self.LIMIT_PER_MINUTE,
+                    "remaining": self.LIMIT_PER_MINUTE - total_min,
+                    "percent_used": round((total_min / self.LIMIT_PER_MINUTE) * 100, 2)
+                },
+                "hour": {
+                    "analysis": int(analysis_hour),
+                    "data": int(data_hour),
+                    "total": total_hour,
+                    "limit": self.LIMIT_PER_HOUR,
+                    "remaining": self.LIMIT_PER_HOUR - total_hour,
+                    "percent_used": round((total_hour / self.LIMIT_PER_HOUR) * 100, 2)
+                },
+                "day": {
+                    "analysis": int(analysis_day),
+                    "data": int(data_day),
+                    "total": total_day,
+                    "limit": self.LIMIT_PER_DAY,
+                    "remaining": self.LIMIT_PER_DAY - total_day,
+                    "percent_used": round((total_day / self.LIMIT_PER_DAY) * 100, 2)
+                },
+                "timestamp": now,
+                "status": "healthy" if total_min < self.LIMIT_PER_MINUTE * 0.85 else "warning"
             }
-        except:
-            return {"error": "Could not fetch usage"}
+        except Exception as e:
+            return {
+                "error": str(e),
+                "minute": {"total": 0, "limit": self.LIMIT_PER_MINUTE},
+                "hour": {"total": 0, "limit": self.LIMIT_PER_HOUR},
+                "day": {"total": 0, "limit": self.LIMIT_PER_DAY}
+            }
+    
+    async def get_usage(self) -> dict:
+        """Legacy method - redirects to get_usage_stats."""
+        return await self.get_usage_stats()
 
 
 # ============================================================================
