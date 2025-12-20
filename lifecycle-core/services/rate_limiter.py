@@ -19,13 +19,14 @@ from constants import REDIS_URL
 
 logger = logging.getLogger("rate-limiter")
 
-# Binance Limits
-BINANCE_REQUEST_WEIGHT_LIMIT = 1200
-BINANCE_ORDER_LIMIT_10S = 50
-BINANCE_ORDER_LIMIT_24H = 160000
+# Binance Limits (Updated August 2023)
+# Source: https://www.binance.com/en/support/announcement
+BINANCE_REQUEST_WEIGHT_LIMIT = 6000  # Per IP/minute (increased from 1200)
+BINANCE_ORDER_LIMIT_10S = 100        # Orders per 10 seconds (increased from 50)
+BINANCE_ORDER_LIMIT_24H = 200000     # Orders per 24 hours
 
 # Safety Buffer (Don't hit 100% of limit)
-SAFETY_BUFFER_PCT = 0.90  # Stop at 90% utilization
+SAFETY_BUFFER_PCT = 0.85  # Stop at 85% utilization (5100 weight)
 
 class RateLimitExceeded(Exception):
     def __init__(self, retry_after: float):
