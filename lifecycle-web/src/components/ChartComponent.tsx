@@ -513,16 +513,41 @@ export const ChartComponent = (props: ChartProps) => {
     useEffect(() => {
         if (!chartRef.current || !candleSeriesRef.current || !data || data.length === 0) return;
 
+        // ✅ DATA VALIDATION: Filter out invalid candles and ensure proper number types
+        const validatedData = data
+            .filter(d => {
+                // Check for valid time (must be a positive number)
+                if (!d.time || typeof d.time !== 'number' || d.time <= 0) return false;
+                // Check for valid OHLC values (must be numbers)
+                if (typeof d.open !== 'number' || isNaN(d.open)) return false;
+                if (typeof d.high !== 'number' || isNaN(d.high)) return false;
+                if (typeof d.low !== 'number' || isNaN(d.low)) return false;
+                if (typeof d.close !== 'number' || isNaN(d.close)) return false;
+                // Check for valid OHLC logic (high >= low, prices > 0)
+                if (d.high < d.low) return false;
+                if (d.open <= 0 || d.close <= 0) return false;
+                return true;
+            })
+            // ✅ SORT: Lightweight Charts requires ascending time order
+            .sort((a, b) => a.time - b.time);
+
+        if (validatedData.length === 0) {
+            console.warn('[ChartComponent] No valid candle data after validation');
+            return;
+        }
+
+        console.log(`[ChartComponent] Processing ${validatedData.length} valid candles (from ${data.length} received)`);
+
         // Check if this is an incremental update or full reload needed
         // Requirements: 12.4 - Update only changed candle data via WebSocket
         const isIncrementalUpdate = currentDataRef.current.length > 0 &&
-            data.length > 0 &&
-            data.length <= currentDataRef.current.length + 5; // Allow small additions
+            validatedData.length > 0 &&
+            validatedData.length <= currentDataRef.current.length + 5; // Allow small additions
 
-        if (isIncrementalUpdate && data.length > 0) {
+        if (isIncrementalUpdate && validatedData.length > 0) {
             // Find new or updated candles and apply incrementally
             const lastKnownTime = lastCandleTimeRef.current || 0;
-            const newOrUpdatedCandles = data.filter(d => d.time >= lastKnownTime);
+            const newOrUpdatedCandles = validatedData.filter(d => d.time >= lastKnownTime);
 
             if (newOrUpdatedCandles.length > 0 && newOrUpdatedCandles.length <= 5) {
                 // Apply incremental updates for small changes
@@ -541,13 +566,13 @@ export const ChartComponent = (props: ChartProps) => {
 
         // Full data load (initial load or significant data change)
         // Store current data for future incremental updates
-        currentDataRef.current = [...data];
-        if (data.length > 0) {
-            lastCandleTimeRef.current = data[data.length - 1].time;
+        currentDataRef.current = [...validatedData];
+        if (validatedData.length > 0) {
+            lastCandleTimeRef.current = validatedData[validatedData.length - 1].time;
         }
 
         // Format Data
-        const candleData = data.map(d => ({
+        const candleData = validatedData.map(d => ({
             time: d.time as UTCTimestamp,
             open: d.open,
             high: d.high,
@@ -555,7 +580,7 @@ export const ChartComponent = (props: ChartProps) => {
             close: d.close,
         }));
 
-        const volumeData = data.map(d => ({
+        const volumeData = validatedData.map(d => ({
             time: d.time as UTCTimestamp,
             value: d.volume || 0,
             color: d.close >= d.open ? 'rgba(14, 203, 129, 0.5)' : 'rgba(246, 70, 93, 0.5)', // Green/Red volume
@@ -566,17 +591,17 @@ export const ChartComponent = (props: ChartProps) => {
         if (volumeSeriesRef.current) volumeSeriesRef.current.setData(volumeData);
 
         // Calculate and Set MAs
-        if (ma7SeriesRef.current) ma7SeriesRef.current.setData(calculateMA(data, 7));
-        if (ma25SeriesRef.current) ma25SeriesRef.current.setData(calculateMA(data, 25));
-        if (ma99SeriesRef.current) ma99SeriesRef.current.setData(calculateMA(data, 99));
+        if (ma7SeriesRef.current) ma7SeriesRef.current.setData(calculateMA(validatedData, 7));
+        if (ma25SeriesRef.current) ma25SeriesRef.current.setData(calculateMA(validatedData, 25));
+        if (ma99SeriesRef.current) ma99SeriesRef.current.setData(calculateMA(validatedData, 99));
 
         // Calculate SuperTrend
-        const stData = calculateSuperTrend(data, 10, 3);
+        const stData = calculateSuperTrend(validatedData, 10, 3);
         if (stUpSeriesRef.current) stUpSeriesRef.current.setData(stData.up);
         if (stDownSeriesRef.current) stDownSeriesRef.current.setData(stData.down);
 
         // Calculate TRIX
-        if (trixSeriesRef.current) trixSeriesRef.current.setData(calculateTRIX(data, 18));
+        if (trixSeriesRef.current) trixSeriesRef.current.setData(calculateTRIX(validatedData, 18));
 
         // Set Markers
         if (props.markers && props.markers.length > 0) {
@@ -586,6 +611,11 @@ export const ChartComponent = (props: ChartProps) => {
             })));
         } else {
             candleSeriesRef.current.setMarkers([]);
+        }
+
+        // ✅ FIT CONTENT: Ensure chart zooms to show all data properly
+        if (chartRef.current) {
+            chartRef.current.timeScale().fitContent();
         }
 
         // Notify parent that chart is ready for incremental updates

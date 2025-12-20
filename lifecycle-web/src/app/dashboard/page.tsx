@@ -340,11 +340,16 @@ export default function DashboardPage() {
             console.log(`[Chart Widget] Requesting klines for ${selectedCoin} ${timeframe}`);
             try {
                 const response = await sendCommand("GET_KLINES", { symbol: selectedCoin, interval: timeframe, limit: 200 });
+                console.log(`[Chart Widget] Raw response:`, response);
                 const klines = response?.klines || response;
 
                 if (Array.isArray(klines) && klines.length > 0) {
                     console.log(`[Chart Widget] Loaded ${klines.length} candles`);
-                    setChartData(klines);
+                    console.log(`[Chart Widget] First candle:`, klines[0]);
+                    console.log(`[Chart Widget] Last candle:`, klines[klines.length - 1]);
+                    // Sort by time ascending before setting
+                    const sortedKlines = [...klines].sort((a, b) => a.time - b.time);
+                    setChartData(sortedKlines);
                 } else {
                     console.warn(`[Chart Widget] No candles received for ${selectedCoin}`);
                 }
@@ -357,37 +362,79 @@ export default function DashboardPage() {
     }, [selectedCoin, isAuthenticated, isConnected, timeframe]);
 
     // Real-time Candle Update from WebSocket
+    // Calculate candle interval in seconds based on timeframe
+    const getIntervalSeconds = (tf: string): number => {
+        switch (tf) {
+            case "1m": return 60;
+            case "5m": return 300;
+            case "15m": return 900;
+            case "30m": return 1800;
+            case "1h": return 3600;
+            case "4h": return 14400;
+            case "1d": return 86400;
+            default: return 3600;
+        }
+    };
+
+    // Calculate the start time for the current candle based on interval
+    const getCandleOpenTime = (timestamp: number, intervalSeconds: number): number => {
+        return Math.floor(timestamp / intervalSeconds) * intervalSeconds;
+    };
+
     useEffect(() => {
         const currentPrice = prices[selectedCoin];
         if (!currentPrice) return;
 
+        const nowSeconds = Math.floor(Date.now() / 1000);
+        const intervalSeconds = getIntervalSeconds(timeframe);
+        const currentCandleTime = getCandleOpenTime(nowSeconds, intervalSeconds);
+
         setChartData(prev => {
             // If no previous data, start a new candle from current price
             if (prev.length === 0) {
-                const now = Math.floor(Date.now() / 1000);
                 return [{
-                    time: now,
+                    time: currentCandleTime,
                     open: currentPrice,
                     high: currentPrice,
                     low: currentPrice,
-                    close: currentPrice
+                    close: currentPrice,
+                    volume: 0
                 }];
             }
 
-            const lastCandle = { ...prev[prev.length - 1] };
+            const lastCandle = prev[prev.length - 1];
+            const lastCandleTime = lastCandle.time;
 
+            // Check if we need to create a new candle
+            if (currentCandleTime > lastCandleTime) {
+                // New candle - close previous and start new
+                const newCandle = {
+                    time: currentCandleTime,
+                    open: currentPrice,
+                    high: currentPrice,
+                    low: currentPrice,
+                    close: currentPrice,
+                    volume: 0
+                };
+                // Add new candle, keep last 300 to avoid memory issues
+                const newData = [...prev.slice(-299), newCandle];
+                return newData;
+            }
+
+            // Update current candle
             if (currentPrice !== lastCandle.close || currentPrice > lastCandle.high || currentPrice < lastCandle.low) {
-                lastCandle.close = currentPrice;
-                if (currentPrice > lastCandle.high) lastCandle.high = currentPrice;
-                if (currentPrice < lastCandle.low) lastCandle.low = currentPrice;
+                const updatedCandle = { ...lastCandle };
+                updatedCandle.close = currentPrice;
+                if (currentPrice > updatedCandle.high) updatedCandle.high = currentPrice;
+                if (currentPrice < updatedCandle.low) updatedCandle.low = currentPrice;
 
                 const newData = [...prev];
-                newData[newData.length - 1] = lastCandle;
+                newData[newData.length - 1] = updatedCandle;
                 return newData;
             }
             return prev;
         });
-    }, [prices, selectedCoin]);
+    }, [prices, selectedCoin, timeframe]);
 
     const currentCoin = COINS.find(c => c.symbol === selectedCoin);
     const activeSignal = aiSignals[selectedCoin];
