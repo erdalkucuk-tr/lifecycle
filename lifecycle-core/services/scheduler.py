@@ -803,9 +803,10 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         logger.debug(f"🧠 [{symbol}] Score: {score:.2f} | Signal: {analysis_result.signal.value}")
         
         # =====================================================================
-        # FILTER 0: 1-MONTH HIGH VOLATILITY CHECK (FORCE TRADE)
+        # FILTER 0: 1-MONTH MOVEMENT CHECK (Is there activity?)
+        # Purpose: Skip dead/stagnant symbols with no significant price movement
         # =====================================================================
-        is_high_vol_1m = False
+        has_movement = False
         try:
             df_daily = await fetch_candles_1d(symbol, limit=30)
             if len(df_daily) >= 20:
@@ -813,16 +814,21 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
                 df_daily['range_pct'] = (df_daily['high'] - df_daily['low']) / df_daily['open']
                 avg_daily_vol = df_daily['range_pct'].mean()
                 
-                # Threshold: Dynamic 1M Volatility Threshold
-                vol_1m_thresh = get_conf("VOL_1M_THRESHOLD", 0.05)
+                # Threshold: 1% minimum average daily range to consider "active"
+                vol_1m_thresh = get_conf("VOL_1M_THRESHOLD", 0.01)
                 if avg_daily_vol >= vol_1m_thresh:
-                    is_high_vol_1m = True
-                    filters["high_vol_1m"] = {"passed": True, "value": f"%{avg_daily_vol*100:.1f}"}
-                    logger.info(f"⚡ [{symbol}] HIGH VOLATILITY SYMBOL (1M Avg: {avg_daily_vol*100:.1f}%) - Filters will be bypassed!")
+                    has_movement = True
+                    filters["movement_1m"] = {"passed": True, "value": f"%{avg_daily_vol*100:.1f}"}
                 else:
-                    filters["high_vol_1m"] = {"passed": False, "value": f"%{avg_daily_vol*100:.1f}"}
+                    filters["movement_1m"] = {"passed": False, "value": f"%{avg_daily_vol*100:.1f}"}
         except Exception as e:
-            logger.warning(f"Failed to check 1M volatility for {symbol}: {e}")
+            filters["movement_1m"] = {"passed": False, "value": "Err"}
+            logger.warning(f"Failed to check 1M movement for {symbol}: {e}")
+        
+        # If no movement in 30 days, skip this symbol
+        if not has_movement:
+            _log_analysis_summary(symbol, score, filters, "NO", None)
+            return
 
         # =====================================================================
         # FILTER 1: 3-HOUR VOLATILITY
@@ -838,8 +844,7 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         except Exception as e:
             filters["volatility_3h"] = {"passed": False, "value": "Hata"}
         
-        # BYPASS if High Vol 1M
-        if not filters["volatility_3h"]["passed"] and not is_high_vol_1m:
+        if not filters["volatility_3h"]["passed"]:
             _log_analysis_summary(symbol, score, filters, "NO", None)
             return
         
@@ -859,8 +864,7 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         elif filter2_passed:  # Passed 70% threshold = Remove from blacklist
             remove_from_blacklist(symbol)
         
-        # BYPASS if High Vol 1M
-        if not filter2_passed and not is_high_vol_1m:
+        if not filter2_passed:
             _log_analysis_summary(symbol, score, filters, "NO", None)
             return market_cond
         
@@ -871,8 +875,7 @@ async def job_autonomous_trading(redis_client: aioredis.Redis, symbol: str):
         filter3_passed = market_cond != MarketCondition.LOW_VOLATILITY
         filters["market_condition"] = {"passed": filter3_passed, "value": market_cond.value[:8]}
         
-        # BYPASS if High Vol 1M (Even Low Volatility condition is ignored because 1M > 3H)
-        if not filter3_passed and not is_high_vol_1m:
+        if not filter3_passed:
             _log_analysis_summary(symbol, score, filters, "NO", None)
             return market_cond
         

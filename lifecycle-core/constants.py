@@ -150,7 +150,7 @@ FUTURES_DEFAULT_LEVERAGE = 125    # Default leverage for Futures (125%)
 # =============================================================================
 MIN_TRADE_CONFIDENCE = 0.60       # Minimum AI confidence score (60%)
 VOL_1H_THRESHOLD = 0.5            # 1-hour volatility threshold (0.5%)
-VOL_1M_THRESHOLD = 3.0            # 1-month volatility threshold (3%)
+VOL_1M_THRESHOLD = 1.0            # 1-month volatility threshold (1%)
 RSI_BUY_MIN = 15                  # RSI lower bound for buying
 RSI_BUY_MAX = 85                  # RSI upper bound for buying
 ENABLE_BACKTEST_FILTER = True     # Enable backtest filter
