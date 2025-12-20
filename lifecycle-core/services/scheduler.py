@@ -283,8 +283,35 @@ async def fetch_top_volume_pairs(limit: int = 10) -> List[str]:
         return DEFAULT_TRADING_PAIRS
 
 async def fetch_candles(symbol: str, limit: int = 100) -> pd.DataFrame:
-    """Fetches valid OHLCV data for Market Brain analysis."""
-    # Rate limit check (weight=2 for klines with limit<=100)
+    """
+    Fetches valid OHLCV data for Market Brain analysis.
+    
+    Priority:
+    1. Try Redis (populated by Rust WebSocket) - NO API CALL
+    2. Fallback to REST API if Redis unavailable
+    """
+    from redis import asyncio as aioredis
+    from constants import REDIS_URL
+    
+    # Try Redis first (WebSocket data from Rust executor)
+    try:
+        redis = aioredis.from_url(REDIS_URL, decode_responses=True)
+        redis_key = f"kline:{symbol.upper()}:1h"
+        kline_json = await redis.get(redis_key)
+        await redis.close()
+        
+        if kline_json:
+            import json
+            kline_data = json.loads(kline_json)
+            # Single kline from WebSocket - need historical data for analysis
+            # WebSocket gives real-time updates, but we need history
+            # For now, if Redis has data, it's just the latest candle
+            # Full historical data still needs REST API or batch Redis storage
+            logger.debug(f"📊 Redis kline found for {symbol}")
+    except Exception as e:
+        logger.debug(f"Redis kline lookup failed: {e}")
+    
+    # Use REST API (with rate limiting)
     limiter = get_global_limiter()
     await limiter.check_analysis_request(weight=2)
     

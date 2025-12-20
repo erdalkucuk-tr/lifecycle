@@ -18,9 +18,11 @@ mod exchange;
 mod orderbook;
 mod executor;
 mod redis_pubsub;
+mod kline_stream;
 
 use exchange::BinanceClient;
 use redis_pubsub::{RedisPublisher, health_broadcast_task};
+use kline_stream::{KlineStore, start_kline_stream_task};
 
 // ============================================================================
 // Types
@@ -396,6 +398,23 @@ async fn main() {
         });
     }
 
+    // Start Kline WebSocket stream task
+    // Get initial symbols from environment or use defaults
+    let kline_symbols: Vec<String> = std::env::var("KLINE_SYMBOLS")
+        .unwrap_or_else(|_| "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT,SHIBUSDT,DOTUSDT".to_string())
+        .split(',')
+        .map(|s| s.trim().to_uppercase())
+        .collect();
+
+    let kline_store = Arc::new(KlineStore::new(200)); // Keep last 200 candles per symbol/interval
+    let redis_url_clone = redis_url.clone();
+    let kline_store_clone = kline_store.clone();
+    
+    tokio::spawn(async move {
+        info!("📊 Starting Kline WebSocket stream for {} symbols", kline_symbols.len());
+        start_kline_stream_task(kline_store_clone, redis_url_clone, kline_symbols).await;
+    });
+
     // Build router
     let app = Router::new()
         .route("/health", get(health_check))
@@ -415,6 +434,7 @@ async fn main() {
     
     info!("🚀 Lifecycle Executor v{} starting on {}", env!("CARGO_PKG_VERSION"), addr);
     info!("📡 Redis: {}", if redis_publisher.is_some() { "Connected" } else { "Disabled" });
+    info!("📊 Kline Streaming: Enabled");
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
