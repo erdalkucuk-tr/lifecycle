@@ -126,9 +126,9 @@ SERVICE_REGISTRY: Dict[str, Dict[str, Any]] = {
     },
     "billing": {
         "name": "lifecycle-billing",
-        "internal_url": "http://lifecycle-billing:8012",
+        "internal_url": "http://lifecycle-billing:8014",
         "external_url": "https://billing.lifecycle.tr",
-        "port": 8012,
+        "port": 8014,
         "health_endpoint": "/health",
     },
     "market": {
@@ -140,9 +140,9 @@ SERVICE_REGISTRY: Dict[str, Dict[str, Any]] = {
     },
     "admin": {
         "name": "lifecycle-admin",
-        "internal_url": "http://lifecycle-admin:8014",
+        "internal_url": "http://lifecycle-admin:8012",
         "external_url": "https://admin.lifecycle.tr",
-        "port": 8014,
+        "port": 8012,
         "health_endpoint": "/health",
     },
     "defi": {
@@ -168,16 +168,16 @@ SERVICE_REGISTRY: Dict[str, Dict[str, Any]] = {
     },
     "analysis": {
         "name": "lifecycle-analysis",
-        "internal_url": "http://lifecycle-analysis:8001",
+        "internal_url": "http://lifecycle-analysis:8005",
         "external_url": "https://analysis.lifecycle.tr",
-        "port": 8001,
+        "port": 8005,
         "health_endpoint": "/health",
     },
     "executor": {
         "name": "lifecycle-executor",
-        "internal_url": "http://lifecycle-executor:8080",
+        "internal_url": "http://lifecycle-executor:8006",
         "external_url": "https://executor.lifecycle.tr",
-        "port": 8080,
+        "port": 8006,
         "grpc_port": 50051,
         "health_endpoint": "/health",
     },

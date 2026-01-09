@@ -9,7 +9,7 @@ load_dotenv()
 
 """
 💳 LIFECYCLE BILLING - Billing & Subscription Service
-Port: 8012
+Port: 8014
 Handles: Subscriptions, Payments, Invoices, Stripe Integration
 """
 

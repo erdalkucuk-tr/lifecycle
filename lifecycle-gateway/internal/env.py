@@ -38,7 +38,7 @@ SERVICE_REGISTRY = {
         "rewrite_path": False
     },
     "billing": {
-        "url": os.getenv("BILLING_URL", "http://lifecycle-billing:8012"),
+        "url": os.getenv("BILLING_URL", "http://lifecycle-billing:8014"),
         "prefix": "/api/v1/billing",
         "rewrite_path": False
     },
@@ -48,7 +48,7 @@ SERVICE_REGISTRY = {
         "rewrite_path": False
     },
     "admin": {
-        "url": os.getenv("ADMIN_URL", "http://lifecycle-admin:8014"),
+        "url": os.getenv("ADMIN_URL", "http://lifecycle-admin:8012"),
         "prefix": "/api/v1/admin",
         "rewrite_path": False
     },
@@ -68,7 +68,7 @@ SERVICE_REGISTRY = {
         "rewrite_path": False
     },
     "analysis": {
-        "url": os.getenv("ANALYSIS_URL", "http://lifecycle-analysis:8001"),
+        "url": os.getenv("ANALYSIS_URL", "http://lifecycle-analysis:8005"),
         "prefix": "/api/v1/analysis",
         "rewrite_path": False
     },
@@ -83,7 +83,7 @@ SERVICE_REGISTRY = {
         "rewrite_path": False
     },
     "executor": {
-        "url": os.getenv("EXECUTOR_URL", "http://lifecycle-executor:8080"),
+        "url": os.getenv("EXECUTOR_URL", "http://lifecycle-executor:8006"),
         "prefix": "/api/v1/order", # Executor exposes /api/v1/order
         "rewrite_path": False
     },

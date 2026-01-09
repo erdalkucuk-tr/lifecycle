@@ -50,5 +50,6 @@ app.include_router(executor.router)
 
 if __name__ == "__main__":
     import uvicorn
-    port = int(os.environ.get("PORT", 8080))
+    # Use environment variable for port or default to 8006
+    port = int(os.environ.get("PORT", 8006))
     uvicorn.run(app, host="0.0.0.0", port=port)
