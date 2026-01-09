@@ -306,7 +306,9 @@ BINANCE = {
 # COMMON CONFIGURATION
 # ============================================================================
 COMMON = {
-    "host": os.getenv("HOST", "0.0.0"),  # nosec B104
+    "environment": os.getenv("ENVIRONMENT", "production"),
+    "debug": os.getenv("DEBUG", "false").lower() == "true",
+    "host": os.getenv("HOST", "0.0.0.0"),  # nosec B104
     "timezone": os.getenv("TIMEZONE", "Europe/Istanbul"),
     "log_level": os.getenv("LOG_LEVEL", "INFO").upper(),
 }
@@ -726,4 +728,5 @@ __all__ = [
     "get_all_env_vars",
     "inject_env_vars",
 ]
+
 
