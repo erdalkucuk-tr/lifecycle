@@ -16,8 +16,6 @@ services:
       - INTERNAL_API_URL=http://gateway:8080
     depends_on:
       - gateway
-    networks:
-      - lifecycle-network
 
   # ==========================================
   # API GATEWAY
@@ -37,8 +35,6 @@ services:
     depends_on:
       - core
       - auth
-    networks:
-      - lifecycle-network
 
   # ==========================================
   # CORE SERVICES
@@ -59,8 +55,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   auth:
     build:
@@ -78,8 +72,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   # ==========================================
   # BUSINESS DOMAIN SERVICES
@@ -100,8 +92,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   market:
     build:
@@ -119,8 +109,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   billing:
     build:
@@ -138,8 +126,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   admin:
     build:
@@ -157,8 +143,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   social:
     build:
@@ -176,8 +160,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   defi:
     build:
@@ -195,8 +177,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   # ==========================================
   # WORKER & SUPPORT SERVICES
@@ -217,8 +197,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   notifications:
     build:
@@ -236,8 +214,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   analysis:
     build:
@@ -255,8 +231,6 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
 
   executor:
     build:
@@ -274,9 +248,3 @@ services:
       - DB_NAME=lifecycle
       - DB_USER=admin
       - DB_PASSWORD=${DB_PASSWORD}
-    networks:
-      - lifecycle-network
-
-networks:
-  lifecycle-network:
-    external: true
