@@ -97,7 +97,7 @@ class ConfigValidator:
     @staticmethod
     def validate_environment_variables() -> List[str]:
         """Validate required environment variables using centralized config."""
-        from shared.config.environment_variables import DATABASE, REDIS, SECURITY
+        from internal.config.environment_variables import DATABASE, REDIS, SECURITY
         errors = []
         # Check security config
         if not SECURITY.get("jwt_secret_key"):
@@ -140,7 +140,7 @@ class ConfigValidator:
         errors = []
         try:
             # Import central config
-            from shared.config import (
+            from internal.config import (
                 SERVICE_REGISTRY,
                 TRADING_THRESHOLDS,
                 BINANCE_CONFIG,

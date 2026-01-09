@@ -8,7 +8,7 @@
 ║  2. .env dosyası varsa uyarı verir                                           ║
 ║  3. load_dotenv çağrılarını engeller                                         ║
 ║                                                                              ║
-║  TÜM DEĞERLER: shared/config/environment_variables.py                        ║
+║  TÜM DEĞERLER: internal/config/environment_variables.py                        ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
 import sys
@@ -26,7 +26,7 @@ class DotenvBlocker:
         """Blocked load_dotenv - does nothing."""
         if not self._warned:
             warnings.warn(
-                "⛔ load_dotenv() is BLOCKED. Use shared/config/environment_variables.py instead.",
+                "⛔ load_dotenv() is BLOCKED. Use internal/config/environment_variables.py instead.",
                 DeprecationWarning,
                 stacklevel=2 # TODO: Extract Magic Number to Constant
             )
@@ -37,7 +37,7 @@ class DotenvBlocker:
     def dotenv_values(self, *args, **kwargs):
         """Blocked dotenv_values - returns empty dict."""
         warnings.warn(
-            "⛔ dotenv_values() is BLOCKED. Use shared/config/environment_variables.py instead.",
+            "⛔ dotenv_values() is BLOCKED. Use internal/config/environment_variables.py instead.",
             DeprecationWarning,
             stacklevel=2 # TODO: Extract Magic Number to Constant
         )
@@ -101,7 +101,7 @@ def check_env_files():
     if env_files:
         warnings.warn(
             f"⚠️ Found {len(env_files)} .env file(s). These are IGNORED. "
-            "All config is in shared/config/environment_variables.py",
+            "All config is in internal/config/environment_variables.py",
             UserWarning
         )
     
@@ -122,7 +122,7 @@ def enforce_no_dotenv():
             logger.info(f"   - {f}")
         logger.info("")
         logger.info("📌 All configuration is in:")
-        logger.info("   shared/config/environment_variables.py")
+        logger.info("   internal/config/environment_variables.py")
         logger.info("=" * 60)
     
     return len(found_files) == 0

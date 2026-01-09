@@ -2,8 +2,7 @@
 # LIFECYCLE NOTIFICATIONS - Notification Service
 # =============================================================================
 
-# Shared Monorepo
-# lifecycle-shared @ file:../shared
+# Required Libraries for Standalone Operation
 
 # Async API & Web Server
 fastapi>=0.115.0

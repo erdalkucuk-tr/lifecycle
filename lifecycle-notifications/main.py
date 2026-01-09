@@ -214,5 +214,5 @@ async def health():
     }
 if __name__ == "__main__":
     import uvicorn
-    port = SERVICE_REGISTRY["notifications"]["port"]
-    uvicorn.run(app, host="0.0.0.0", port=port)  # nosec B104
+    
+    uvicorn.run(app, host="0.0.0.0", port=3000)  # nosec B104

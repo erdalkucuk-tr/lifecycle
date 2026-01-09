@@ -55,7 +55,7 @@ def retry_on_db_failure(max_retries=3, initial_delay=1, max_delay=30):
 # DATABASE CONNECTION CONFIGURATION
 # =============================================================================
 try:
-    from shared.config import get_database_url
+    from internal.config import get_database_url
     
     # Get database URLs with retry mechanism
     @backoff.on_exception(backoff.expo, Exception, max_tries=3)

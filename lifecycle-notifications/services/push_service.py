@@ -8,7 +8,7 @@ import os
 import sys
 
 # Setup path for shared
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from config import NOTIFICATIONS_CONFIG
 VAPID_CONFIG = NOTIFICATIONS_CONFIG["vapid"]
 

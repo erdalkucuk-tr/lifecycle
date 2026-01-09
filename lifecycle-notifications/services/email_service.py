@@ -12,7 +12,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 # Add shared to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))
 from config import NOTIFICATIONS_CONFIG
 SMTP_CONFIG = NOTIFICATIONS_CONFIG["smtp"]
 
