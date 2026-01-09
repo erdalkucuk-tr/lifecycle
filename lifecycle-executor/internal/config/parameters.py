@@ -18,27 +18,27 @@ logger = logging.getLogger("parameters")
 import json
 class ParameterCategory(str, Enum):
     """Parametre kategorileri"""
-    _DNA = "dna"                          # Değiştirilemez - Sistem DNA'sı
-    _TRADING = "trading"                  # Trading parametreleri
-    _RISK = "risk"                        # Risk yönetimi
-    _INDICATOR = "indicator"              # Teknik indikatörler
-    _EXECUTION = "execution"              # Order execution
-    _PORTFOLIO = "portfolio"              # Portföy yönetimi
-    _NOTIFICATION = "notification"        # Bildirim ayarları
-    _RATE_LIMIT = "rate_limit"            # Rate limiting
-    _BOT = "bot"                          # Bot konfigürasyonları
-    _SYSTEM = "system"                    # Sistem parametreleri
-    _EXIT_STRATEGY = "exit_strategy"      # Çıkış stratejileri
-    _ANALYSIS = "analysis"                # Analiz motoru
+    DNA = "dna"                          # Değiştirilemez - Sistem DNA'sı
+    TRADING = "trading"                  # Trading parametreleri
+    RISK = "risk"                        # Risk yönetimi
+    INDICATOR = "indicator"              # Teknik indikatörler
+    EXECUTION = "execution"              # Order execution
+    PORTFOLIO = "portfolio"              # Portföy yönetimi
+    NOTIFICATION = "notification"        # Bildirim ayarları
+    RATE_LIMIT = "rate_limit"            # Rate limiting
+    BOT = "bot"                          # Bot konfigürasyonları
+    SYSTEM = "system"                    # Sistem parametreleri
+    EXIT_STRATEGY = "exit_strategy"      # Çıkış stratejileri
+    ANALYSIS = "analysis"                # Analiz motoru
 class ParameterType(str, Enum):
     """Parametre veri tipleri"""
-    _INT = "int"
-    _FLOAT = "float"
-    _DECIMAL = "decimal"
-    _STRING = "string"
-    _BOOL = "bool"
-    _JSON = "json"
-    _LIST = "list"
+    INT = "int"
+    FLOAT = "float"
+    DECIMAL = "decimal"
+    STRING = "string"
+    BOOL = "bool"
+    JSON = "json"
+    LIST = "list"
 @dataclass
 class ParameterDefinition:
     """Tek bir parametre tanımı"""
