@@ -1,57 +1,408 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
+/* Dark Theme (Default) */
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #09090b;
-  --card-foreground: #fafafa;
-  --popover: #09090b;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #fafafa;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #d4d4d8;
+  --background: #0B0E11;
+  --foreground: #EAECEF;
+  --card-bg: #1E2329;
+  --card-border: #2B3139;
+  --muted: #848E9C;
+  --accent: #F3BA2F;
+  --binance-green: #0ECB81;
+  --binance-red: #F6465D;
+}
+
+/* Light Theme */
+:root.light {
+  --background: #FAFAFA;
+  --foreground: #1E2329;
+  --card-bg: #FFFFFF;
+  --card-border: #E5E7EB;
+  --muted: #6B7280;
+  --accent: #F3BA2F;
+  --binance-green: #0ECB81;
+  --binance-red: #F6465D;
+}
+
+/* ==========================================
+   ZERO LATENCY POLICY (Performance > Aesthetics)
+   ========================================== */
+* {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
 }
 
 body {
-  background-color: var(--background);
   color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--background);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  /* Base size increased */
+  line-height: 1.6;
+  scroll-behavior: auto;
 }
 
-*,
-::before,
-::after {
-  box-sizing: border-box;
-  border-width: 0;
-  border-style: solid;
-  border-color: var(--border);
+html {
+  font-size: 16px;
+  /* Tailwind rem base */
 }
 
-/* Utilities */
-.flex {
-  display: flex;
+/* ==========================================
+   TABLE HEADER VISIBILITY FIX
+   ========================================== */
+th,
+thead th {
+  color: #848E9C !important;
+  /* --muted color for visibility */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.h-screen {
-  height: 100vh;
+thead {
+  background-color: rgba(11, 14, 17, 0.7);
+  /* Slightly transparent dark bg */
 }
 
-.bg-background {
-  background-color: var(--background);
+/* Increase minimum readable sizes */
+.text-xs {
+  font-size: 0.8125rem !important;
 }
 
-.text-foreground {
-  color: var(--foreground);
+/* 13px instead of 12px */
+.text-sm {
+  font-size: 0.9375rem !important;
+}
+
+/* 15px instead of 14px */
+.text-\[10px\] {
+  font-size: 0.75rem !important;
+}
+
+/* 12px instead of 10px */
+.text-\[11px\] {
+  font-size: 0.8125rem !important;
+}
+
+/* 13px */
+
+/* ==========================================
+   RESPONSIVE SCROLLING BEHAVIOR
+   ========================================== */
+
+/* Allow scrolling on mobile/tablet */
+@media (max-width: 1024px) {
+  body {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Desktop: allow scrolling with custom scrollbar */
+@media (min-width: 1025px) {
+  body {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+/* ==========================================
+   CUSTOM SCROLLBAR (Pro Dark Theme)
+   ========================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0E11;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2B3139;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #474D57;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE (< 768px)
+   ========================================== */
+
+@media (max-width: 768px) {
+
+  /* Reduce padding on mobile */
+  .min-h-screen.p-8 {
+    padding: 1rem !important;
+  }
+
+  /* Header stack on mobile */
+  header {
+    flex-direction: column !important;
+    gap: 1rem;
+    align-items: flex-start !important;
+  }
+
+  /* Status badges wrap on mobile */
+  header>div:last-child {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  /* Status badges smaller on mobile */
+  header>div:last-child>div {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 120px;
+  }
+
+  /* Better touch targets */
+  button,
+  [role="button"],
+  .cursor-pointer {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Improve readability */
+  .text-3xl {
+    font-size: 1.5rem !important;
+  }
+
+  .text-2xl {
+    font-size: 1.25rem !important;
+  }
+
+  /* Stack coin cards */
+  .col-span-12.lg\:col-span-3 {
+    order: 2;
+  }
+
+  /* Chart first on mobile */
+  .col-span-12.lg\:col-span-7 {
+    order: 1;
+  }
+
+  /* Recent trades last */
+  .col-span-12.lg\:col-span-2 {
+    order: 3;
+  }
+
+  /* Chart minimum height on mobile */
+  .min-h-\[500px\] {
+    min-height: 300px !important;
+  }
+
+  /* Coin cards horizontal scroll on mobile */
+  .space-y-4 {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .space-y-4>div {
+    flex: 0 0 280px;
+    margin-bottom: 0 !important;
+  }
+
+  /* Hide less important elements on mobile */
+  .hidden-mobile {
+    display: none !important;
+  }
+}
+
+/* ==========================================
+   TABLET RESPONSIVE (769px - 1024px)
+   ========================================== */
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .min-h-screen.p-8 {
+    padding: 1.5rem !important;
+  }
+
+  header>div:last-child {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* 2 column layout for tablets */
+  .grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .lg\:col-span-3 {
+    grid-column: span 4 / span 4 !important;
+  }
+
+  .lg\:col-span-7 {
+    grid-column: span 8 / span 8 !important;
+  }
+
+  .lg\:col-span-2 {
+    grid-column: span 12 / span 12 !important;
+  }
+}
+
+/* ==========================================
+   ANIMATIONS
+   ========================================== */
+
+/* Animation for live price updates */
+@keyframes priceFlash {
+  0% {
+    background-color: transparent;
+  }
+
+  50% {
+    background-color: rgba(0, 255, 136, 0.1);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+.price-updated {
+  animation: priceFlash 0.5s ease-out;
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Pulse glow for active elements */
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(243, 186, 47, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 20px 5px rgba(243, 186, 47, 0.2);
+  }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s infinite;
+}
+
+/* Spinner animation */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* ==========================================
+   UTILITY CLASSES
+   ========================================== */
+
+/* Glass morphism effect */
+.glass {
+  background: rgba(30, 35, 41, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Gradient borders */
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(135deg, #F3BA2F 0%, #0ECB81 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Safe area for notched phones */
+@supports (padding: max(0px)) {
+  .safe-area-inset {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================
+   FOCUS STATES (Accessibility)
+   ========================================== */
+
+*:focus-visible {
+  outline: 2px solid #F3BA2F;
+  outline-offset: 2px;
+}
+
+/* Remove default focus for mouse users */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 3D Perspective Utility */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.rotate-x-45 {
+  transform: rotateX(45deg);
+}
+
+.volcano-glow {
+  filter: drop-shadow(0 0 10px rgba(243, 186, 47, 0.5));
+}
+
+/* ==========================================
+   HIDE TRADINGVIEW BRANDING
+   ========================================== */
+
+/* Hide TradingView logo/watermark from lightweight-charts */
+a[href*="tradingview.com"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Alternative: Hide by position (bottom-left corner logo) */
+.tv-lightweight-charts a,
+[class*="lightweight-charts"] a[target="_blank"] {
+  display: none !important;
 }
