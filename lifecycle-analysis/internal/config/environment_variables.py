@@ -26,8 +26,8 @@ from typing import (
     Generator
 )
 from functools import lru_cache
+from pydantic_settings import BaseSettings
 from pydantic import (
-    BaseSettings,
     Field,
     validator,
     root_validator,
