@@ -2,19 +2,6 @@ version: '3.8'
 
 services:
   # ==========================================
-  # INFRASTRUCTURE
-  # ==========================================
-  redis:
-    image: redis:alpine
-    container_name: lifecycle-redis
-    restart: always
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    networks:
-      - lifecycle-network
-
-  # ==========================================
   # FRONTEND
   # ==========================================
   web:
@@ -45,9 +32,9 @@ services:
       - "8080:8080"
     environment:
       - PORT=8080
-      - REDIS_HOST=redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
-      - redis
       - core
       - auth
     networks:
@@ -66,9 +53,12 @@ services:
       - "8000"
     environment:
       - PORT=8000
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -82,9 +72,12 @@ services:
       - "8010"
     environment:
       - PORT=8010
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -101,9 +94,12 @@ services:
       - "8011"
     environment:
       - PORT=8011
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -117,9 +113,12 @@ services:
       - "8013"
     environment:
       - PORT=8013
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -133,9 +132,12 @@ services:
       - "8014"
     environment:
       - PORT=8014
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -149,9 +151,12 @@ services:
       - "8012"
     environment:
       - PORT=8012
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -165,9 +170,12 @@ services:
       - "8016"
     environment:
       - PORT=8016
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -181,9 +189,12 @@ services:
       - "8015"
     environment:
       - PORT=8015
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -200,9 +211,12 @@ services:
       - "8017"
     environment:
       - PORT=8017
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -216,9 +230,12 @@ services:
       - "8002"
     environment:
       - PORT=8002
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -232,9 +249,12 @@ services:
       - "8005"
     environment:
       - PORT=8005
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
@@ -248,15 +268,15 @@ services:
       - "8006"
     environment:
       - PORT=8006
-      - REDIS_HOST=redis
-    depends_on:
-      - redis
+      - REDIS_HOST=lifecycle-redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - DB_HOST=lifecycle-db
+      - DB_NAME=lifecycle
+      - DB_USER=admin
+      - DB_PASSWORD=${DB_PASSWORD}
     networks:
       - lifecycle-network
 
 networks:
   lifecycle-network:
-    driver: bridge
-
-volumes:
-  redis_data:
+    external: true
