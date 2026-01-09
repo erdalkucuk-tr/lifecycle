@@ -159,6 +159,20 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
     finally:
         await session.close()
 
+def get_sync_db():
+    """Sync generator for database sessions."""
+    db = SyncSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@asynccontextmanager
+async def get_db_context():
+    """Async context manager for database sessions (alias for get_db)."""
+    async with get_db() as session:
+        yield session
+
 # =============================================================================
 # HEALTH CHECK
 # =============================================================================
