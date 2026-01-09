@@ -44,7 +44,7 @@ export default function TradeHistoryWidget() {
 
             if (res.ok) {
                 const data = await res.json();
-                const transactions = data.transactions || [];
+                const transactions = data.trades || data.transactions || [];
 
                 // Map to TradeRecord format
                 const trades: TradeRecord[] = transactions.map((t: any) => ({
