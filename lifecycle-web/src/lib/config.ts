@@ -29,7 +29,7 @@ export const IS_DEVELOPMENT = ENVIRONMENT === "development";
 export const SERVICE_REGISTRY = {
   core: {
     name: "lifecycle-core",
-    internalUrl: "http://core:8000",
+    internalUrl: "http://lifecycle-core:8000",
     externalUrl: "https://api.lifecycle.tr",
     port: 8000,
     healthEndpoint: "/health",
@@ -37,24 +37,24 @@ export const SERVICE_REGISTRY = {
   },
   analysis: {
     name: "lifecycle-analysis",
-    internalUrl: "http://analysis:8001",
+    internalUrl: "http://lifecycle-analysis:8005",
     externalUrl: "https://analysis.lifecycle.tr",
-    port: 8001,
+    port: 8005,
     healthEndpoint: "/health",
     description: "AI Analiz servisi - Teknik göstergeler, sinyaller",
   },
   executor: {
     name: "lifecycle-executor",
-    internalUrl: "http://executor:8080",
+    internalUrl: "http://lifecycle-executor:8006",
     externalUrl: "https://executor.lifecycle.tr",
-    port: 8080,
+    port: 8006,
     grpcPort: 50051,
     healthEndpoint: "/health",
     description: "Rust HFT Executor - Order execution",
   },
   web: {
     name: "lifecycle-web",
-    internalUrl: "http://web:3000",
+    internalUrl: "http://lifecycle-web:3000",
     externalUrl: "https://lifecycle.tr",
     port: 3000,
     healthEndpoint: "/api/health",
