@@ -1,45 +1,23 @@
-# Stage 1: Install dependencies
-FROM node:20-alpine AS deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-
-# Install dependencies local context
-COPY package.json package-lock.json* ./
-RUN npm ci --prefer-offline --no-audit
-
-# Stage 2: Builder
+# Stage 1: Build
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+COPY package*.json ./
+RUN npm ci
 COPY . .
-
-ENV NEXT_TELEMETRY_DISABLED 1
 RUN npm run build
 
-# Stage 3: Production Runner
-FROM node:20-alpine AS runner
+# Stage 2: Run
+FROM node:20-alpine
 WORKDIR /app
-
-ENV NODE_ENV production
-ENV NEXT_TELEMETRY_DISABLED 1
-ENV TZ=Europe/Istanbul
-
-RUN apk add --no-cache tzdata curl
-
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
-# Only copy necessary artifacts
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder /app/next.config.js ./next.config.js
 
-USER nextjs
 EXPOSE 3000
 ENV PORT 3000
-ENV HOSTNAME "0.0.0.0"
+ENV NODE_ENV production
+ENV NEXT_TELEMETRY_DISABLED 1
 
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-    CMD curl -f http://localhost:3000 || exit 1
-
-CMD ["node", "server.js"]
+CMD ["npm", "start"]
