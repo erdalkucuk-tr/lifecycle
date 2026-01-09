@@ -1,5 +1,4 @@
 import os
-import re
 
 def fix_pydantic_imports(directory):
     for root, dirs, files in os.walk(directory):
@@ -7,27 +6,37 @@ def fix_pydantic_imports(directory):
             if file == 'environment_variables.py':
                 filepath = os.path.join(root, file)
                 with open(filepath, 'r', encoding='utf-8') as f:
-                    content = f.read()
+                    lines = f.readlines()
                 
-                # Check if it's already fixed
-                if 'from pydantic_settings import BaseSettings' in content:
-                    continue
+                new_lines = []
+                skip = 0
+                for i, line in enumerate(lines):
+                    if skip > 0:
+                        skip -= 1
+                        continue
+                    
+                    if 'def assemble_db_connection' in line:
+                        new_lines.append(line)
+                        new_lines.append('        if isinstance(v, str):\n')
+                        new_lines.append('            return v\n')
+                        new_lines.append('        user = values.get("POSTGRES_USER")\n')
+                        new_lines.append('        password = values.get("POSTGRES_PASSWORD")\n')
+                        new_lines.append('        host = values.get("POSTGRES_SERVER")\n')
+                        new_lines.append('        port = values.get("POSTGRES_PORT") or 5432\n')
+                        new_lines.append('        db = values.get("POSTGRES_DB") or ""\n')
+                        new_lines.append('        return f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{db}"\n')
+                        
+                        # Find where this block ends (looking for the next def or @)
+                        j = i + 1
+                        while j < len(lines) and not (lines[j].strip().startswith('def ') or lines[j].strip().startswith('@')):
+                            j += 1
+                        skip = j - i - 1
+                    else:
+                        new_lines.append(line)
                 
-                # 1. Handle multi-line import in parenthesis
-                if 'BaseSettings' in content:
-                    # Replace BaseSettings in the pydantic import block
-                    new_content = re.sub(r'(from pydantic import \(.*?)BaseSettings,\s*(.*?\))', r'from pydantic_settings import BaseSettings\n\1\2', content, flags=re.DOTALL)
-                    
-                    # 2. Handle single-line import
-                    new_content = re.sub(r'from pydantic import (.*?)BaseSettings(.*?)$', r'from pydantic_settings import BaseSettings\nfrom pydantic import \1\2', new_content, flags=re.MULTILINE)
-                    
-                    # Cleanup: if 'from pydantic import (, )' is left empty
-                    new_content = re.sub(r'from pydantic import \(\s*\)\n', '', new_content)
-                    
-                    if new_content != content:
-                        with open(filepath, 'w', encoding='utf-8') as f:
-                            f.write(new_content)
-                        print(f"Fixed {filepath}")
+                with open(filepath, 'w', encoding='utf-8') as f:
+                    f.writelines(new_lines)
+                print(f"Fixed {filepath}")
 
 if __name__ == "__main__":
     fix_pydantic_imports("d:/lifecycle")
