@@ -35,6 +35,7 @@ RUN pip install ./dist/*.whl && rm -rf ./dist
 RUN mkdir -p data logs kyc_documents temp
 
 # Copy all application files (Internal already contains shared)
+RUN echo "Cache bust: 2026-01-09-fix-migrations"
 COPY . .
 
 # Final permissions
