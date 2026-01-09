@@ -277,6 +277,22 @@ class AuditLogTable(Base):
     error_message = Column(Text, nullable=True)
     timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
+
+class KYCTable(Base):
+    """KYC (Know Your Customer) Requests"""
+    __tablename__ = "kyc_requests"
+    __table_args__ = {"extend_existing": True}
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False, index=True)
+    level = Column(Integer, default=1)
+    status = Column(String, default="PENDING")  # PENDING, APPROVED, REJECTED
+    documents = Column(Text, nullable=True)  # JSON array of filenames
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    rejection_reason = Column(Text, nullable=True)
+
 # ------------------------------------------------------------------------------
 # CONFIG TABLES - Merkezi Parametre Yönetimi
 # ------------------------------------------------------------------------------
@@ -311,6 +327,7 @@ __all__ = [
     "PortfolioTable",
     "LedgerTable",
     "AuditLogTable",
+    "KYCTable",
     # Config Tables
     "ConfigParameterTable",
     "ConfigAuditLogTable",
