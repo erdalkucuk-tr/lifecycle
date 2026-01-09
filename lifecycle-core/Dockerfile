@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN mkdir -p data logs kyc_documents temp
 
 # Copy all application files (Internal already contains shared)
-RUN echo "Cache bust: 2026-01-09-fix-migrations"
+RUN echo "Cache bust: 2026-01-09-v2-audit-fix"
 COPY . .
 
 # Final permissions
