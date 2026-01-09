@@ -5,6 +5,8 @@ import logging
 from datetime import datetime
 from pathlib import Path
 
+COOLIFY_TOKEN = "3|YayeLHJtg5NS38R3TDV9CX1c6xQvNUQi2ILlJBrq0674cf0e"
+
 # =============================================================================
 # LIFECYCLE SIMPLE PUSHER v3.2
 # =============================================================================
