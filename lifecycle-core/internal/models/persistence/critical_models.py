@@ -29,6 +29,8 @@ except ImportError:
 class AuditLogEntry(Base):
     """Immutable audit log for all system actions."""
     __tablename__ = "audit_logs"
+    __table_args__ = {"extend_existing": True}
+    
     _entry_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     _timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
     _user_id = Column(String, index=True, nullable=True)

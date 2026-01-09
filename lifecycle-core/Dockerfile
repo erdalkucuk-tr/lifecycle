@@ -1,18 +1,4 @@
-# Multi-Stage Build for Lifecycle Core
-FROM python:3.12-slim AS rust-builder
-WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential curl pkg-config libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-ENV PATH="/root/.cargo/bin:${PATH}"
-RUN pip install maturin
-
-# Build Rust analysis_rs extension (Local context)
-COPY analysis_rs/ analysis_rs/
-RUN cd analysis_rs && maturin build --release --out dist
-
-# Final Image
+# Lifecycle Core - Python 3.12 Image
 FROM python:3.12-slim
 WORKDIR /app
 
@@ -26,10 +12,6 @@ ENV PYTHONUNBUFFERED=1
 # Dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy Rust wheel from builder
-COPY --from=rust-builder /app/analysis_rs/dist/*.whl ./dist/
-RUN pip install ./dist/*.whl && rm -rf ./dist
 
 # Create necessary directories
 RUN mkdir -p data logs kyc_documents temp

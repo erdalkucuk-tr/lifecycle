@@ -159,6 +159,23 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
     finally:
         await session.close()
 
+# Alias for backwards compatibility
+get_db_context = get_db
+
+def get_sync_db():
+    """Sync database session for legacy code."""
+    if SyncSessionLocal is None:
+        raise RuntimeError("Sync database not configured")
+    session = SyncSessionLocal()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
 # =============================================================================
 # HEALTH CHECK
 # =============================================================================
