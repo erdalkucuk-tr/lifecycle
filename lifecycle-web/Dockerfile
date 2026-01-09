@@ -7,13 +7,13 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Run
-# Stage 2: Run
 FROM node:20-alpine
 WORKDIR /app
 
 ENV NODE_ENV production
 ENV NEXT_TELEMETRY_DISABLED 1
 ENV PORT 3000
+ENV NODE_PATH ./node_modules
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
