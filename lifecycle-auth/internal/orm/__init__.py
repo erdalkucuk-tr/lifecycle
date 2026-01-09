@@ -261,7 +261,7 @@ class LedgerTable(Base):
 # ------------------------------------------------------------------------------
 class AuditLogTable(Base):
     """Sistem genelinde audit logları"""
-    __tablename__ = "audit_logs"
+    __tablename__ = "auth_service_audit_logs"
     __table_args__ = {"extend_existing": True}
 
     id = Column(Integer, primary_key=True, index=True)
