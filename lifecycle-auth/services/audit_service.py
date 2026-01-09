@@ -257,4 +257,5 @@ class AuditLogService:
             logger.error(f"Failed to retrieve security events: {str(e)}")
             return []
 # Singleton instance
-_audit_service = AuditLogService()
+_audit_service = AuditLogService()a u d i t _ s e r v i c e   =   _ a u d i t _ s e r v i c e  
+ 
