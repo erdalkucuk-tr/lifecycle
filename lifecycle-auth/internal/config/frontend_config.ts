@@ -28,7 +28,7 @@ export const IS_DEVELOPMENT = ENVIRONMENT === "development";
 export const SERVICE_REGISTRY = {
   core: {
     name: "lifecycle-core",
-    internalUrl: "http://core:8000",
+    internalUrl: "http://lifecycle-core:8000",
     externalUrl: "https://api.lifecycle.tr",
     port: 8000,
     healthEndpoint: "/health",
@@ -264,7 +264,7 @@ export const WS_MESSAGE_TYPES = {
 
   // State
   STATE_SNAPSHOT: "STATE_SNAPSHOT",
-  
+
   // Trading
   ORDER_UPDATE: "ORDER_UPDATE",
   POSITION_UPDATE: "POSITION_UPDATE",
