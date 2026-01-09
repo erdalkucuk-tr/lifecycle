@@ -17,7 +17,8 @@ from enum import Enum
 from zoneinfo import ZoneInfo
 from urllib.parse import quote_plus
 
-# Self-contained: local import`nfrom .environment_variables import (
+# Self-contained: local import
+from .environment_variables import (
     COMMON, 
     STORAGE, 
     DATABASE, 
