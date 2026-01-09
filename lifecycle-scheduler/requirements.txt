@@ -43,3 +43,5 @@ python-dotenv>=1.0.0
 
 
 backoff>=2.2.0
+
+pydantic-settings>=2.0.0

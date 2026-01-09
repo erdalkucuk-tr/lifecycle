@@ -94,3 +94,5 @@ pytest-xdist>=3.5.0
 pytest-timeout==2.3.1
 pytest-mock==3.14.0
 
+
+pydantic-settings>=2.0.0
