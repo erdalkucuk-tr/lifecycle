@@ -1,16 +1,15 @@
-
 # =============================================================================
-# SHARED CONFIGURATION MODULE - Merkezi Import Helper v6.1
+# SHARED CONFIGURATION MODULE - Merkezi Import Helper v6.2
 # =============================================================================
 """
 Tüm servisler için merkezi konfigürasyon import helper'ı.
+Self-contained - no external shared dependencies.
 """
 import os
 import sys
 
-# Import from submodules
-from shared.config.environment_variables import *
-from shared.config.central_config import *
+# Import from local central_config (self-contained)
+from .central_config import *
 
 # Aliases for backward compatibility
 STOP_LOSS_CONFIG = SL_TP_CONFIG
@@ -32,3 +31,4 @@ def get_router_config(service_name: str = None):
         config["service_name"] = service_name
         config["tags"] = [service_name]
     return config
+

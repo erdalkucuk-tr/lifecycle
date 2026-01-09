@@ -39,3 +39,4 @@ def get_router_config(service_name: str = None):
         config["service_name"] = service_name
         config["tags"] = [service_name]
     return config
+

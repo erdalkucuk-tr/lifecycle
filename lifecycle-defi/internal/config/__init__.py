@@ -9,8 +9,8 @@ import os
 import sys
 
 # Import from submodules
-from shared.config.environment_variables import *
-from shared.config.central_config import *
+# Removed shared import
+from .central_config import *
 
 # Aliases for backward compatibility
 STOP_LOSS_CONFIG = SL_TP_CONFIG
@@ -32,3 +32,4 @@ def get_router_config(service_name: str = None):
         config["service_name"] = service_name
         config["tags"] = [service_name]
     return config
+
