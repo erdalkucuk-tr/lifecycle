@@ -9,8 +9,8 @@ import os
 import sys
 
 # Import from submodules
-from shared.config.environment_variables import *
-from shared.config.central_config import *
+from internal.config.environment_variables import *
+from internal.config.central_config import *
 
 # Aliases for backward compatibility
 STOP_LOSS_CONFIG = SL_TP_CONFIG

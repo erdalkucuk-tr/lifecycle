@@ -25,10 +25,13 @@ aiohttp>=3.9.0
 # Payment Processing
 stripe>=7.0.0
 
-# Authentication
+# Authentication & Security
 PyJWT>=2.8.0
 python-jose[cryptography]>=3.3.0
 cryptography>=41.0.0
+argon2-cffi>=23.1.0
+passlib[argon2]>=1.7.4
+python-multipart>=0.0.9
 
 # Monitoring
 psutil>=5.9.0

@@ -101,6 +101,37 @@ class DecimalField:
     def serialize_decimal(self, value: Decimal) -> float:
         """Automated docstring for serialize_decimal."""
         return float(value) if value is not None else 0.0 # FIXME: Use Decimal() for Finance
+
+# ------------------------------------------------------------------------------
+# SIGNAL MODELS - For Webhooks and Engine
+# ------------------------------------------------------------------------------
+class GoogleAISignal(BaseModel):
+    symbol: str
+    action: str  # STRONG_BUY, BUY, NEUTRAL, SELL, STRONG_SELL
+    confidence: float
+    timestamp: Optional[int] = None
+
+class EngineSignal(BaseModel):
+    signal_id: str
+    symbol: str
+    side: OrderSide
+    order_type: OrderType = OrderType.MARKET
+    quantity: Decimal
+    price: Optional[Decimal] = None
+    confidence_score: float
+    created_at: int
+
+class ExecutionReport(BaseModel):
+    execution_id: str
+    symbol: str
+    side: OrderSide
+    status: OrderStatus
+    filled_quantity: Decimal
+    filled_price: Decimal
+    commission: Decimal = Decimal("0")
+    commission_asset: Optional[str] = None
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
 # ------------------------------------------------------------------------------
 # EXPORTS
 # ------------------------------------------------------------------------------
@@ -130,4 +161,7 @@ __all__ = [
     "ChaosExperimentRecord",
     "RemediationEvent",
     "AIEPrediction",
+    # Signal Models
+    "GoogleAISignal",
+    "EngineSignal",
 ]
