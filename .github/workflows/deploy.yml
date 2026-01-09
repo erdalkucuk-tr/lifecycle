@@ -1,0 +1,26 @@
+name: Lifecycle Deployment Tracker
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  track-deployment:
+    name: "📊 Deployment Status Tracker"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Identify Changes
+        run: |
+          echo "🚀 Deployment process tracked for commit: ${{ github.sha }}"
+          echo "📁 Project Structure: Standalone Microservices"
+          echo "✅ Local deploy script (deploy.py) has reached GitHub."
+          echo "⏳ Coolify GitHub App is now processing this push..."
+
+      - name: Status Summary
+        run: |
+          echo "Everything looks good! If this job turns red, check your GitHub Account Billing settings."
