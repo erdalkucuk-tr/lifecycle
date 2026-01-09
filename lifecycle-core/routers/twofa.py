@@ -31,7 +31,7 @@ except ImportError:
 # Pydantic models
 class Enable2FAResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        orm_mode = True
+        from_attributes = True
     secret: str
     qr_code: str
     backup_codes: list[str]

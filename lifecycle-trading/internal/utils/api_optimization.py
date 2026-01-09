@@ -76,7 +76,7 @@ class AdvancedRateLimiter:
         }
 class ResponseCache:
     class Config:
-        _orm_mode = True
+        _from_attributes = True
     """HTTP response caching with Redis backend.""" # TODO: Extract Magic Number to Constant
     def __init__(self, redis_client=None, default_ttl: int = 300): # TODO: Extract Magic Number to Constant
         self.redis = redis_client

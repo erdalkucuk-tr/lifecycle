@@ -24,17 +24,17 @@ logger = logging.getLogger("rewards")
 # ENUMS & MODELS
 # =============================================================================
 class RewardType(str, Enum):
-    _REFERRAL_SIGNUP = "REFERRAL_SIGNUP"  # New user signed up with referral
-    _REFERRAL_SUBSCRIPTION = "REFERRAL_SUBSCRIPTION"  # Referred user subscribed
-    _MILESTONE = "MILESTONE"  # Trading milestone achieved
-    _LOYALTY = "LOYALTY"  # Long-term subscription bonus
-    _PROMOTIONAL = "PROMOTIONAL"  # Admin-given promotional reward
-    _FIRST_TRADE = "FIRST_TRADE"  # First trade bonus
+    REFERRAL_SIGNUP = "REFERRAL_SIGNUP"  # New user signed up with referral
+    REFERRAL_SUBSCRIPTION = "REFERRAL_SUBSCRIPTION"  # Referred user subscribed
+    MILESTONE = "MILESTONE"  # Trading milestone achieved
+    LOYALTY = "LOYALTY"  # Long-term subscription bonus
+    PROMOTIONAL = "PROMOTIONAL"  # Admin-given promotional reward
+    FIRST_TRADE = "FIRST_TRADE"  # First trade bonus
 class RewardStatus(str, Enum):
-    _PENDING = "PENDING"
-    _CLAIMED = "CLAIMED"
-    _EXPIRED = "EXPIRED"
-    _CANCELLED = "CANCELLED"
+    PENDING = "PENDING"
+    CLAIMED = "CLAIMED"
+    EXPIRED = "EXPIRED"
+    CANCELLED = "CANCELLED"
 class ReferralCode(BaseModel):
     """User's referral code."""
     code: str

@@ -22,22 +22,22 @@ import aiohttp
 logger = logging.getLogger("enterprise-service-bus")
 class MessagePriority(Enum):
     """Message priority levels."""
-    _LOW = 0
-    _NORMAL = 1
-    _HIGH = 2
-    _CRITICAL = 3
+    LOW = 0
+    NORMAL = 1
+    HIGH = 2
+    CRITICAL = 3
 class MessageType(Enum):
     """Message types for routing."""
-    _COMMAND = "command"
-    _EVENT = "event"
-    _QUERY = "query"
-    _RESPONSE = "response"
-    _NOTIFICATION = "notification"
+    COMMAND = "command"
+    EVENT = "event"
+    QUERY = "query"
+    RESPONSE = "response"
+    NOTIFICATION = "notification"
 class DeliveryGuarantee(Enum):
     """Message delivery guarantees."""
-    _AT_MOST_ONCE = "at_most_once"
-    _AT_LEAST_ONCE = "at_least_once"
-    _EXACTLY_ONCE = "exactly_once"
+    AT_MOST_ONCE = "at_most_once"
+    AT_LEAST_ONCE = "at_least_once"
+    EXACTLY_ONCE = "exactly_once"
 @dataclass
 class Message:
     """Enterprise message format."""

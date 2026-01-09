@@ -40,7 +40,7 @@ class UserOverrideRequest(BaseModel):
     expires_at: Optional[datetime] = None
 class ParameterResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _orm_mode = True
+        _from_attributes = True
     key: str
     value: Any
     category: str

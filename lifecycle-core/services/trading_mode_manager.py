@@ -15,9 +15,9 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 class MarketType(str, Enum):
     """Market type - spot, futures or hybrid trading"""
-    _SPOT = "SPOT"
-    _FUTURES = "FUTURES"
-    _HYBRID = "HYBRID"
+    SPOT = "SPOT"
+    FUTURES = "FUTURES"
+    HYBRID = "HYBRID"
 class TradingModeManager:
     """
     Manages market type and balance for LIVE trading only.

@@ -46,7 +46,7 @@ class UserRole(str, Enum):
 # ------------------------------------------------------------------------------
 class APIResponse(BaseModel):
     class Config:
-        orm_mode = True
+        from_attributes = True
     """Standart API response format"""
     success: bool
     message: str
@@ -54,7 +54,7 @@ class APIResponse(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 class ErrorResponse(BaseModel):
     class Config:
-        orm_mode = True
+        from_attributes = True
     """Standart error response format"""
     success: bool = False
     error: str
@@ -63,7 +63,7 @@ class ErrorResponse(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 class PaginatedResponse(BaseModel):
     class Config:
-        orm_mode = True
+        from_attributes = True
     """Standart paginated response format"""
     success: bool = True
     data: List[Any]

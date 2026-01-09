@@ -26,22 +26,22 @@ import random
 logger = logging.getLogger("service-mesh")
 class TrafficPolicy(Enum):
     """Traffic routing policies."""
-    _ROUND_ROBIN = "round_robin"
-    _LEAST_CONNECTIONS = "least_connections"
-    _RANDOM = "random"
-    _WEIGHTED = "weighted"
-    _CANARY = "canary"
+    ROUND_ROBIN = "round_robin"
+    LEAST_CONNECTIONS = "least_connections"
+    RANDOM = "random"
+    WEIGHTED = "weighted"
+    CANARY = "canary"
 class LoadBalancingAlgorithm(Enum):
     """Load balancing algorithms."""
-    _ROUND_ROBIN = "round_robin"
-    _LEAST_REQUEST = "least_request"
-    _RANDOM = "random"
-    _PASSTHROUGH = "passthrough"
+    ROUND_ROBIN = "round_robin"
+    LEAST_REQUEST = "least_request"
+    RANDOM = "random"
+    PASSTHROUGH = "passthrough"
 class CircuitBreakerState(Enum):
     """Circuit breaker states."""
-    _CLOSED = "closed"
-    _OPEN = "open"
-    _HALF_OPEN = "half_open"
+    CLOSED = "closed"
+    OPEN = "open"
+    HALF_OPEN = "half_open"
 @dataclass
 class ServiceEndpoint:
     """Service endpoint definition."""

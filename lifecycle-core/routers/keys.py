@@ -14,7 +14,7 @@ class ApiKeyUpdate(BaseModel):
     api_secret: str
 class KeyStatusResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _orm_mode = True
+        _from_attributes = True
     has_keys: bool
     email: str
 @router.put("", response_model=dict)

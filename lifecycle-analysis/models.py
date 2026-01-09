@@ -87,7 +87,7 @@ class AnalysisRequest(BaseModel):
     )
 class AnalysisResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _orm_mode = True
+        _from_attributes = True
     """Response model for /analyze endpoint"""
     symbol: str
     signal: str
@@ -98,7 +98,7 @@ class AnalysisResponse(BaseModel):
     indicators: List[Dict[str, Any]]
 class HealthResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _orm_mode = True
+        _from_attributes = True
     """Health check response"""
     status: str
     service: str

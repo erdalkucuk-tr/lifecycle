@@ -21,9 +21,9 @@ _CENTRAL_CONFIG_LOADED = True
 logger = logging.getLogger("lifecycle-log-manager")
 class LogCategory(str, Enum):
     """Log categories for categorized management"""
-    _SYSTEM = "SYSTEM"
-    _USER_ACTIVITY = "USER_ACTIVITY"
-    _ACCOUNTING = "ACCOUNTING"
+    SYSTEM = "SYSTEM"
+    USER_ACTIVITY = "USER_ACTIVITY"
+    ACCOUNTING = "ACCOUNTING"
 # Action to Category mapping
 ACTION_CATEGORY_MAP = {
     # SYSTEM actions

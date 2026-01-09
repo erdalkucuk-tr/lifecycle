@@ -18,16 +18,16 @@ import re
 logger = logging.getLogger("governance")
 class ChangeType(Enum):
     """Types of changes."""
-    _EMERGENCY = "emergency"
-    _STANDARD = "standard"
-    _MAJOR = "major"
-    _MINOR = "minor"
+    EMERGENCY = "emergency"
+    STANDARD = "standard"
+    MAJOR = "major"
+    MINOR = "minor"
 class ApprovalStatus(Enum):
     """Change approval status."""
-    _PENDING = "pending"
-    _APPROVED = "approved"
-    _REJECTED = "rejected"
-    _IMPLEMENTED = "implemented"
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    IMPLEMENTED = "implemented"
 @dataclass
 class ChangeRequest:
     """Change management request."""

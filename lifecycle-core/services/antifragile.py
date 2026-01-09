@@ -27,18 +27,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger(__name__)
 class ThreatCategory(Enum):
     """Categories of threats."""
-    _NETWORK = "network"
-    _EXECUTION = "execution"
-    _DATA = "data"
-    _SECURITY = "security"
-    _CAPACITY = "capacity"
-    _EXTERNAL = "external"
+    NETWORK = "network"
+    EXECUTION = "execution"
+    DATA = "data"
+    SECURITY = "security"
+    CAPACITY = "capacity"
+    EXTERNAL = "external"
 class AdaptationLevel(Enum):
     """Severity levels for adaptation."""
-    _MINOR = 1  # Log and learn
-    _MODERATE = 2  # Adjust parameters
-    _MAJOR = 3  # Scale resources
-    _CRITICAL = 4  # Full defensive mode
+    MINOR = 1  # Log and learn
+    MODERATE = 2  # Adjust parameters
+    MAJOR = 3  # Scale resources
+    CRITICAL = 4  # Full defensive mode
 @dataclass
 class ErrorGenome:
     """

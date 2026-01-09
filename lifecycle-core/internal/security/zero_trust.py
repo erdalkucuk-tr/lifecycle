@@ -35,17 +35,17 @@ def monitor_performance(name: str):
     return decorator
 class TrustLevel(Enum):
     """Trust levels for zero trust evaluation."""
-    _NONE = 0
-    _LOW = 1
-    _MEDIUM = 2
-    _HIGH = 3
-    _CRITICAL = 4
+    NONE = 0
+    LOW = 1
+    MEDIUM = 2
+    HIGH = 3
+    CRITICAL = 4
 class AccessDecision(Enum):
     """Access control decisions."""
-    _ALLOW = "allow"
-    _DENY = "deny"
-    _CHALLENGE = "challenge"
-    _QUARANTINE = "quarantine"
+    ALLOW = "allow"
+    DENY = "deny"
+    CHALLENGE = "challenge"
+    QUARANTINE = "quarantine"
 @dataclass
 class SecurityContext:
     """Security context for request evaluation."""

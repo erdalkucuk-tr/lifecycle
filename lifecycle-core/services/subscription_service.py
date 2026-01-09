@@ -22,18 +22,18 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("subscription")
 class SubscriptionPlan(str, Enum):
-    _FREE = "FREE"
-    _PRO = "PRO"
-    _ENTERPRISE = "ENTERPRISE"
+    FREE = "FREE"
+    PRO = "PRO"
+    ENTERPRISE = "ENTERPRISE"
 class SubscriptionStatus(str, Enum):
-    _ACTIVE = "ACTIVE"
-    _TRIAL = "TRIAL"
-    _PAST_DUE = "PAST_DUE"
-    _CANCELLED = "CANCELLED"
-    _EXPIRED = "EXPIRED"
+    ACTIVE = "ACTIVE"
+    TRIAL = "TRIAL"
+    PAST_DUE = "PAST_DUE"
+    CANCELLED = "CANCELLED"
+    EXPIRED = "EXPIRED"
 class BillingCycle(str, Enum):
-    _MONTHLY = "MONTHLY"
-    _YEARLY = "YEARLY"
+    MONTHLY = "MONTHLY"
+    YEARLY = "YEARLY"
 class PlanFeatures(BaseModel):
     """Features available in each plan."""
     max_signals_per_day: int

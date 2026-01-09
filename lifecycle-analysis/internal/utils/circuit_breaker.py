@@ -17,9 +17,9 @@ import time
 logger = logging.getLogger("circuit-breaker")
 class CircuitBreakerState(Enum):
     """Circuit breaker states."""
-    _CLOSED = "closed"  # Normal operation
-    _OPEN = "open"  # Circuit is open, failing fast
-    _HALF_OPEN = "half_open"  # Testing if service recovered
+    CLOSED = "closed"  # Normal operation
+    OPEN = "open"  # Circuit is open, failing fast
+    HALF_OPEN = "half_open"  # Testing if service recovered
 @dataclass
 class CircuitBreakerConfig:
     """Configuration for circuit breaker behavior."""

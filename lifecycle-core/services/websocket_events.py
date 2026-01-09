@@ -23,45 +23,45 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 class EventType(str, Enum):
     """All supported WebSocket event types"""
     # Position Events
-    _POSITION_OPENED = "POSITION_OPENED"
-    _POSITION_CLOSED = "POSITION_CLOSED"
-    _POSITION_UPDATE = "POSITION_UPDATE"
+    POSITION_OPENED = "POSITION_OPENED"
+    POSITION_CLOSED = "POSITION_CLOSED"
+    POSITION_UPDATE = "POSITION_UPDATE"
     # Order Events
-    _ORDER_UPDATE = "ORDER_UPDATE"
+    ORDER_UPDATE = "ORDER_UPDATE"
     # Balance Events
-    _BALANCE_UPDATE = "BALANCE_UPDATE"
+    BALANCE_UPDATE = "BALANCE_UPDATE"
     # Bot Events
-    _BOT_STATUS_UPDATE = "BOT_STATUS_UPDATE"
-    _BOT_CREATED = "BOT_CREATED"
+    BOT_STATUS_UPDATE = "BOT_STATUS_UPDATE"
+    BOT_CREATED = "BOT_CREATED"
     # Trade Events
-    _TRADE_EXECUTED = "TRADE_EXECUTED"
+    TRADE_EXECUTED = "TRADE_EXECUTED"
     # Settings Events
-    _SETTINGS_UPDATE = "SETTINGS_UPDATE"
+    SETTINGS_UPDATE = "SETTINGS_UPDATE"
     # Log Events
-    _LOG_DELETED = "LOG_DELETED"
-    _LOG = "LOG"
+    LOG_DELETED = "LOG_DELETED"
+    LOG = "LOG"
     # State Events
-    _STATE_SNAPSHOT = "STATE_SNAPSHOT"
+    STATE_SNAPSHOT = "STATE_SNAPSHOT"
     # Mode Events
-    _ACCOUNT_MODE_UPDATE = "ACCOUNT_MODE_UPDATE"
-    _MARKET_TYPE_UPDATE = "MARKET_TYPE_UPDATE"
+    ACCOUNT_MODE_UPDATE = "ACCOUNT_MODE_UPDATE"
+    MARKET_TYPE_UPDATE = "MARKET_TYPE_UPDATE"
     # Futures Specific
-    _LIQUIDATION_WARNING = "LIQUIDATION_WARNING"
+    LIQUIDATION_WARNING = "LIQUIDATION_WARNING"
     # Market Data
-    _MARKET_TICK = "MARKET_TICK"
+    MARKET_TICK = "MARKET_TICK"
     # Auth Events
-    _AUTH_SUCCESS = "AUTH_SUCCESS"
-    _AUTH_FAILED = "AUTH_FAILED"
+    AUTH_SUCCESS = "AUTH_SUCCESS"
+    AUTH_FAILED = "AUTH_FAILED"
     # System Events
-    _PONG = "PONG"
-    _ERROR = "ERROR"
+    PONG = "PONG"
+    ERROR = "ERROR"
     # User/Admin Events
-    _USER_UPDATE = "USER_UPDATE"
-    _KYC_UPDATE = "KYC_UPDATE"
-    _AUDIT_LOG = "AUDIT_LOG"
+    USER_UPDATE = "USER_UPDATE"
+    KYC_UPDATE = "KYC_UPDATE"
+    AUDIT_LOG = "AUDIT_LOG"
     # Analysis Events
-    _AISIGNAL = "AISIGNAL"
-    _AI_STATS_UPDATE = "AI_STATS_UPDATE"
+    AISIGNAL = "AISIGNAL"
+    AI_STATS_UPDATE = "AI_STATS_UPDATE"
 class DecimalEncoder(json.JSONEncoder):
     """JSON encoder that handles Decimal, Date, and NumPy types"""
     def default(self, obj):

@@ -15,10 +15,10 @@ import asyncio
 logger = logging.getLogger("metrics")
 class MetricType(Enum):
     """Metric types."""
-    _COUNTER = "counter"
-    _GAUGE = "gauge"
-    _HISTOGRAM = "histogram"
-    _SUMMARY = "summary"
+    COUNTER = "counter"
+    GAUGE = "gauge"
+    HISTOGRAM = "histogram"
+    SUMMARY = "summary"
 @dataclass
 class MetricValue:
     """Individual metric value."""

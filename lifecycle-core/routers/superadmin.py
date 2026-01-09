@@ -40,7 +40,7 @@ logger = logging.getLogger("superadmin")
 # Define PendingUserResponse locally if not imported or move to models
 class PendingUserResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _orm_mode = True
+        _from_attributes = True
     """Extended user response with profile information for admin review"""
     id: int
     email: str

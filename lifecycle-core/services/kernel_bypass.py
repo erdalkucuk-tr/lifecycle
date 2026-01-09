@@ -35,11 +35,11 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 class MemoryFlags(Enum):
     """Memory allocation flags for performance tuning."""
-    _STANDARD = 0
-    _HUGEPAGES = 1  # Use 2MB huge pages
-    _LOCKED = 2  # Lock in RAM (no swap)
-    _PREFAULT = 4  # Pre-fault all pages
-    _NUMA_LOCAL = 8  # NUMA-local allocation
+    STANDARD = 0
+    HUGEPAGES = 1  # Use 2MB huge pages
+    LOCKED = 2  # Lock in RAM (no swap)
+    PREFAULT = 4  # Pre-fault all pages
+    NUMA_LOCAL = 8  # NUMA-local allocation
 @dataclass
 class HugePageConfig:
     """Configuration for huge page memory allocation.""" # TODO: Extract Magic Number to Constant
@@ -159,13 +159,13 @@ class HugePageMemory:
 # =============================================================================
 class FlatBufferSchema(Enum):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _orm_mode = True
+        _from_attributes = True
     """Pre-defined FlatBuffer schemas for zero-copy access."""
-    _MARKET_TICK = 1
-    _TRADE_SIGNAL = 2
-    _EXECUTION_RESULT = 3
-    _ORDER_UPDATE = 4
-    _POSITION_UPDATE = 5
+    MARKET_TICK = 1
+    TRADE_SIGNAL = 2
+    EXECUTION_RESULT = 3
+    ORDER_UPDATE = 4
+    POSITION_UPDATE = 5
 @dataclass
 class MarketTickFlat:
     """FlatBuffer layout for market tick (48 bytes fixed)."""
@@ -258,11 +258,11 @@ class TradeSignalFlat:
 # =============================================================================
 class NetworkMode(Enum):
     """Network I/O modes from slowest to fastest."""
-    _STANDARD_TCP = 0  # Normal socket (kernel path)
-    _ASYNC_EPOLL = 1  # epoll/select (still kernel)
-    _IO_URING = 2  # io_uring (minimal kernel)
-    _DPDK_USERSPACE = 3  # DPDK (kernel bypass)
-    _BUSY_POLL = 4  # Busy-poll socket
+    STANDARD_TCP = 0  # Normal socket (kernel path)
+    ASYNC_EPOLL = 1  # epoll/select (still kernel)
+    IO_URING = 2  # io_uring (minimal kernel)
+    DPDK_USERSPACE = 3  # DPDK (kernel bypass)
+    BUSY_POLL = 4  # Busy-poll socket
 @dataclass
 class KernelBypassConfig:
     """Configuration for kernel-bypass networking."""

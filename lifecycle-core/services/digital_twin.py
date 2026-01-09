@@ -20,11 +20,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger(__name__)
 class ExecutionPath(Enum):
     """Possible execution strategies."""
-    _MARKET = "market"
-    _LIMIT = "limit"
-    _TWAP = "twap"
-    _VWAP = "vwap"
-    _ICEBERG = "iceberg"
+    MARKET = "market"
+    LIMIT = "limit"
+    TWAP = "twap"
+    VWAP = "vwap"
+    ICEBERG = "iceberg"
 @dataclass
 class MarketStateSnapshot:
     """Snapshot of market state for prediction."""

@@ -3551,7 +3551,7 @@ def fix_architectural_patterns(file_path: Path, issues: List[Issue]) -> Tuple[in
                     next_line = lines[idx+1]
                     next_indent = next_line[:len(next_line) - len(next_line.lstrip())]
                     if len(next_indent) > len(line) - len(line.lstrip()):
-                        config_code = f"\n{next_indent}class Config:\n{next_indent}    orm_mode = True"
+                        config_code = f"\n{next_indent}class Config:\n{next_indent}    from_attributes = True"
                         new_lines.insert(idx+1, config_code)
                         lines_added += 3
                         fixed_count += 1

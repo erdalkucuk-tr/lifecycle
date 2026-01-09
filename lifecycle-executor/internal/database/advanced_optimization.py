@@ -29,20 +29,20 @@ import statistics
 logger = logging.getLogger("database-optimization")
 class ShardStrategy(Enum):
     """Database sharding strategies."""
-    _HASH = "hash"  # Hash-based sharding
-    _RANGE = "range"  # Range-based sharding
-    _LIST = "list"  # List-based sharding
-    _CONSISTENT_HASH = "consistent_hash"  # Consistent hashing
+    HASH = "hash"  # Hash-based sharding
+    RANGE = "range"  # Range-based sharding
+    LIST = "list"  # List-based sharding
+    CONSISTENT_HASH = "consistent_hash"  # Consistent hashing
 class QueryType(Enum):
     """Database query types."""
-    _READ = "read"
-    _WRITE = "write"
-    _READ_WRITE = "read_write"
+    READ = "read"
+    WRITE = "write"
+    READ_WRITE = "read_write"
 class ConnectionPoolType(Enum):
     """Connection pool types."""
-    _READ = "read"
-    _WRITE = "write"
-    _ANALYTICS = "analytics"
+    READ = "read"
+    WRITE = "write"
+    ANALYTICS = "analytics"
 @dataclass
 class ShardConfig:
     """Shard configuration."""

@@ -30,28 +30,28 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 class WidgetType(str, Enum):
     """Available widget types for the dashboard."""
-    _PRICE_CHART = "price_chart"
-    _INDICATOR_PANEL = "indicator_panel"
-    _PORTFOLIO_SUMMARY = "portfolio_summary"
-    _TRADE_HISTORY = "trade_history"
-    _PNL_CHART = "pnl_chart"
-    _SIGNAL_FEED = "signal_feed"
-    _MARKET_OVERVIEW = "market_overview"
-    _RISK_METRICS = "risk_metrics"
-    _ORDER_BOOK = "order_book"
-    _NEWS_FEED = "news_feed"
-    _AI_ANALYSIS = "ai_analysis"
-    _TRAILING_STOPS = "trailing_stops"
-    _HEATMAP = "heatmap"
-    _CORRELATION_MATRIX = "correlation_matrix"
+    PRICE_CHART = "price_chart"
+    INDICATOR_PANEL = "indicator_panel"
+    PORTFOLIO_SUMMARY = "portfolio_summary"
+    TRADE_HISTORY = "trade_history"
+    PNL_CHART = "pnl_chart"
+    SIGNAL_FEED = "signal_feed"
+    MARKET_OVERVIEW = "market_overview"
+    RISK_METRICS = "risk_metrics"
+    ORDER_BOOK = "order_book"
+    NEWS_FEED = "news_feed"
+    AI_ANALYSIS = "ai_analysis"
+    TRAILING_STOPS = "trailing_stops"
+    HEATMAP = "heatmap"
+    CORRELATION_MATRIX = "correlation_matrix"
 class WidgetSize(str, Enum):
     """Widget size presets."""
-    _SMALL = "small"  # 1x1 grid
-    _MEDIUM = "medium"  # 2x1 grid
-    _LARGE = "large"  # 2x2 grid
-    _WIDE = "wide"  # 3x1 grid
-    _TALL = "tall"  # 1x2 grid
-    _FULL = "full"  # Full width
+    SMALL = "small"  # 1x1 grid
+    MEDIUM = "medium"  # 2x1 grid
+    LARGE = "large"  # 2x2 grid
+    WIDE = "wide"  # 3x1 grid
+    TALL = "tall"  # 1x2 grid
+    FULL = "full"  # Full width
 # ============================================================================
 # WIDGET CONFIGURATION MODELS
 # ============================================================================

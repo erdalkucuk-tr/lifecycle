@@ -64,7 +64,7 @@ class OrderRequest(BaseModel):
     market_type: str = "spot"
 class OrderResponse(BaseModel):
     class Config: # TODO: Use shared.config instead
-        _orm_mode = True
+        _from_attributes = True
     success: bool
     order_id: Optional[int] = None
     message: str

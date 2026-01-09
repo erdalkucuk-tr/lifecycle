@@ -268,11 +268,11 @@ class CovarianceShield:
 # =============================================================================
 class ExecutionStrategy(Enum):
     """Available execution strategies."""
-    _MARKET = "market"  # Immediate execution
-    _LIMIT = "limit"  # Price-bound execution
-    _TWAP = "twap"  # Time-Weighted Average Price
-    _VWAP = "vwap"  # Volume-Weighted Average Price
-    _ICEBERG = "iceberg"  # Hidden size execution
+    MARKET = "market"  # Immediate execution
+    LIMIT = "limit"  # Price-bound execution
+    TWAP = "twap"  # Time-Weighted Average Price
+    VWAP = "vwap"  # Volume-Weighted Average Price
+    ICEBERG = "iceberg"  # Hidden size execution
 @dataclass
 class ExecutionPlan:
     """Plan for executing an order."""

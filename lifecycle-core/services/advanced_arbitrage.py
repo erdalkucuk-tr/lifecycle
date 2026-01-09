@@ -21,16 +21,16 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("advanced-arbitrage")
 class ArbitrageType(str, Enum):
-    _CROSS_EXCHANGE = "CROSS_EXCHANGE"  # Same asset, different exchanges
-    _TRIANGULAR = "TRIANGULAR"  # 3-way currency cycle on same exchange
-    _FUNDING_RATE = "FUNDING_RATE"  # Spot vs Futures funding rate
-    _STATISTICAL = "STATISTICAL"  # Mean reversion between correlated pairs
+    CROSS_EXCHANGE = "CROSS_EXCHANGE"  # Same asset, different exchanges
+    TRIANGULAR = "TRIANGULAR"  # 3-way currency cycle on same exchange
+    FUNDING_RATE = "FUNDING_RATE"  # Spot vs Futures funding rate
+    STATISTICAL = "STATISTICAL"  # Mean reversion between correlated pairs
 class ArbitrageStatus(str, Enum):
-    _SCANNING = "SCANNING"
-    _OPPORTUNITY_FOUND = "OPPORTUNITY_FOUND"
-    _EXECUTING = "EXECUTING"
-    _COMPLETED = "COMPLETED"
-    _FAILED = "FAILED"
+    SCANNING = "SCANNING"
+    OPPORTUNITY_FOUND = "OPPORTUNITY_FOUND"
+    EXECUTING = "EXECUTING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
 class TriangularPath(BaseModel):
     """Represents a triangular arbitrage path."""
     pair1: str  # e.g., BTC/USDT

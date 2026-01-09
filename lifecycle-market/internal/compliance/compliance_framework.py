@@ -23,18 +23,18 @@ from datetime import datetime, timezone, timedelta
 logger = logging.getLogger("compliance")
 class ComplianceStandard(Enum):
     """Supported compliance standards."""
-    _SOC2 = "soc2"
-    _GDPR = "gdpr"
-    _ISO27001 = "iso27001"
-    _PCI_DSS = "pci_dss"
-    _HIPAA = "hipaa"
+    SOC2 = "soc2"
+    GDPR = "gdpr"
+    ISO27001 = "iso27001"
+    PCI_DSS = "pci_dss"
+    HIPAA = "hipaa"
 class ComplianceSeverity(Enum):
     """Compliance violation severity."""
-    _CRITICAL = "critical"
-    _HIGH = "high"
-    _MEDIUM = "medium"
-    _LOW = "low"
-    _INFO = "info"
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    INFO = "info"
 @dataclass
 class ComplianceViolation:
     """Compliance violation record."""

@@ -30,7 +30,7 @@ except ImportError:
     get_global_limiter = None
 class APIResponse(BaseModel):
     class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        orm_mode = True
+        from_attributes = True
     message: str
     data: Dict[str, Any] = {}
 router = APIRouter(tags=["health"])

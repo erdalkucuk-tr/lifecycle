@@ -23,23 +23,23 @@ import enum
 # ENUMS - Temel enum tanımları
 # ------------------------------------------------------------------------------
 class UserRoleEnum(str, enum.Enum):
-    _ADMIN = "admin"
-    _USER = "user"
+    ADMIN = "admin"
+    USER = "user"
 class TradingBotStatus(str, enum.Enum):
-    _ACTIVE = "active"
-    _PAUSED = "paused"
-    _STOPPED = "stopped"
+    ACTIVE = "active"
+    PAUSED = "paused"
+    STOPPED = "stopped"
 class OrderStatus(str, enum.Enum):
-    _PENDING = "pending"
-    _FILLED = "filled"
-    _CANCELLED = "cancelled"
-    _REJECTED = "rejected"
+    PENDING = "pending"
+    FILLED = "filled"
+    CANCELLED = "cancelled"
+    REJECTED = "rejected"
 class OrderSide(str, enum.Enum):
-    _BUY = "BUY"
-    _SELL = "SELL"
+    BUY = "BUY"
+    SELL = "SELL"
 class MarketType(str, enum.Enum):
-    _SPOT = "SPOT"
-    _FUTURES = "FUTURES"
+    SPOT = "SPOT"
+    FUTURES = "FUTURES"
 # ------------------------------------------------------------------------------
 # USER TABLES - Kullanıcı ile ilgili temel modeller
 # ------------------------------------------------------------------------------

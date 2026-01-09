@@ -30,22 +30,22 @@ from ..config import get_env
 logger = logging.getLogger("backup-dr")
 class BackupType(Enum):
     """Backup types."""
-    _FULL = "full"
-    _INCREMENTAL = "incremental"
-    _DIFFERENTIAL = "differential"
-    _SNAPSHOT = "snapshot"
+    FULL = "full"
+    INCREMENTAL = "incremental"
+    DIFFERENTIAL = "differential"
+    SNAPSHOT = "snapshot"
 class RecoveryType(Enum):
     """Recovery types."""
-    _POINT_IN_TIME = "point_in_time"
-    _LATEST = "latest"
-    _SPECIFIC_BACKUP = "specific_backup"
+    POINT_IN_TIME = "point_in_time"
+    LATEST = "latest"
+    SPECIFIC_BACKUP = "specific_backup"
 class DisasterRecoveryState(Enum):
     """Disaster recovery states."""
-    _NORMAL = "normal"
-    _FAILOVER_INITIATED = "failover_initiated"
-    _FAILOVER_ACTIVE = "failover_active"
-    _FAILBACK_INITIATED = "failback_initiated"
-    _RECOVERY_IN_PROGRESS = "recovery_in_progress"
+    NORMAL = "normal"
+    FAILOVER_INITIATED = "failover_initiated"
+    FAILOVER_ACTIVE = "failover_active"
+    FAILBACK_INITIATED = "failback_initiated"
+    RECOVERY_IN_PROGRESS = "recovery_in_progress"
 @dataclass
 class BackupJob:
     """Backup job configuration."""

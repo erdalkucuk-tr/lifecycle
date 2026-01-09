@@ -15,11 +15,11 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 class TimelineOutcome(Enum):
     """Possible outcomes for a price timeline."""
-    _STRONG_BULLISH = "strong_bullish"  # >+5%
-    _BULLISH = "bullish"  # +2% to +5%
-    _NEUTRAL = "neutral"  # -2% to +2%
-    _BEARISH = "bearish"  # -5% to -2%
-    _STRONG_BEARISH = "strong_bearish"  # <-5%
+    STRONG_BULLISH = "strong_bullish"  # >+5%
+    BULLISH = "bullish"  # +2% to +5%
+    NEUTRAL = "neutral"  # -2% to +2%
+    BEARISH = "bearish"  # -5% to -2%
+    STRONG_BEARISH = "strong_bearish"  # <-5%
 @dataclass
 class Timeline:
     """A single predicted price timeline."""
@@ -246,13 +246,13 @@ class ProbabilisticFuturePredictor:
 # =============================================================================
 class InstitutionalPattern(Enum):
     """Patterns indicating institutional activity."""
-    _ACCUMULATION = "accumulation"  # Whales buying
-    _DISTRIBUTION = "distribution"  # Whales selling
-    _STOP_HUNT_UP = "stop_hunt_up"  # Fake breakout up to trigger stops
-    _STOP_HUNT_DOWN = "stop_hunt_down"  # Fake breakdown down
-    _ICEBERG_BUY = "iceberg_buy"  # Hidden large buy orders
-    _ICEBERG_SELL = "iceberg_sell"  # Hidden large sell orders
-    _NEUTRAL = "neutral"  # No clear pattern
+    ACCUMULATION = "accumulation"  # Whales buying
+    DISTRIBUTION = "distribution"  # Whales selling
+    STOP_HUNT_UP = "stop_hunt_up"  # Fake breakout up to trigger stops
+    STOP_HUNT_DOWN = "stop_hunt_down"  # Fake breakdown down
+    ICEBERG_BUY = "iceberg_buy"  # Hidden large buy orders
+    ICEBERG_SELL = "iceberg_sell"  # Hidden large sell orders
+    NEUTRAL = "neutral"  # No clear pattern
 @dataclass
 class InstitutionalSignal:
     """Signal of detected institutional activity."""
@@ -414,14 +414,14 @@ class InstitutionalHunter:
 # =============================================================================
 class SentimentSource(Enum):
     """Sources of sentiment data."""
-    _TWITTER = "twitter"
-    _REDDIT = "reddit"
-    _NEWS = "news"
-    _TELEGRAM = "telegram"
-    _FEAR_GREED = "fear_greed_index"
-    _FUNDING_RATE = "funding_rate"
-    _LONG_SHORT_RATIO = "long_short_ratio"
-    _OPEN_INTEREST = "open_interest"
+    TWITTER = "twitter"
+    REDDIT = "reddit"
+    NEWS = "news"
+    TELEGRAM = "telegram"
+    FEAR_GREED = "fear_greed_index"
+    FUNDING_RATE = "funding_rate"
+    LONG_SHORT_RATIO = "long_short_ratio"
+    OPEN_INTEREST = "open_interest"
 @dataclass
 class SentimentSignal:
     """Sentiment signal from a single source."""

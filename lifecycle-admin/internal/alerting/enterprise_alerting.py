@@ -22,24 +22,24 @@ import smtplib
 logger = logging.getLogger("enterprise-alerting")
 class AlertSeverity(Enum):
     """Alert severity levels."""
-    _INFO = "info"
-    _WARNING = "warning"
-    _ERROR = "error"
-    _CRITICAL = "critical"
+    INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+    CRITICAL = "critical"
 class AlertStatus(Enum):
     """Alert status."""
-    _FIRING = "firing"
-    _RESOLVED = "resolved"
-    _ACKNOWLEDGED = "acknowledged"
-    _SUPPRESSED = "suppressed"
+    FIRING = "firing"
+    RESOLVED = "resolved"
+    ACKNOWLEDGED = "acknowledged"
+    SUPPRESSED = "suppressed"
 class AlertChannel(Enum):
     """Alert notification channels."""
-    _EMAIL = "email"
-    _SLACK = "slack"
-    _PAGERDUTY = "pagerduty"
-    _OPSGENIE = "opsgenie"
-    _WEBHOOK = "webhook"
-    _SMS = "sms"
+    EMAIL = "email"
+    SLACK = "slack"
+    PAGERDUTY = "pagerduty"
+    OPSGENIE = "opsgenie"
+    WEBHOOK = "webhook"
+    SMS = "sms"
 @dataclass
 class AlertRule:
     """Alert rule definition."""

@@ -21,16 +21,16 @@ from dataclasses import dataclass
 logger = logging.getLogger("env-manager")
 T = TypeVar("T")
 class Environment(str, Enum):
-    _DEVELOPMENT = "development"
-    _PRODUCTION = "production"
-    _TESTING = "testing"
+    DEVELOPMENT = "development"
+    PRODUCTION = "production"
+    TESTING = "testing"
 class EnvType(Enum):
-    _STRING = "string"
-    _INT = "int"
-    _FLOAT = "float"
-    _BOOL = "bool"
-    _LIST = "list"
-    _DICT = "dict"
+    STRING = "string"
+    INT = "int"
+    FLOAT = "float"
+    BOOL = "bool"
+    LIST = "list"
+    DICT = "dict"
 @dataclass
 class EnvVar:
     """Environment variable definition with validation."""

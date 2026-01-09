@@ -35,11 +35,11 @@ from internal.config import (
 logger = logging.getLogger("bot_controller")
 class BotStatus(str, Enum):
     """Bot running status"""
-    _STOPPED = "STOPPED"
-    _STARTING = "STARTING"
-    _RUNNING = "RUNNING"
-    _STOPPING = "STOPPING"
-    _ERROR = "ERROR"
+    STOPPED = "STOPPED"
+    STARTING = "STARTING"
+    RUNNING = "RUNNING"
+    STOPPING = "STOPPING"
+    ERROR = "ERROR"
 class BotController:
     """
     Controls bot start/stop with <500ms response time.

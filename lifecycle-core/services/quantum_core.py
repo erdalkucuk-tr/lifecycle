@@ -38,12 +38,12 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 class MessageType(Enum):
     """Types of messages in the shared memory channel."""
-    _SIGNAL = 0x01
-    _MARKET_DATA = 0x02
-    _EXECUTION_RESULT = 0x03
-    _HEARTBEAT = 0x04
-    _CONFIG_UPDATE = 0x05
-    _RISK_CHECK = 0x06
+    SIGNAL = 0x01
+    MARKET_DATA = 0x02
+    EXECUTION_RESULT = 0x03
+    HEARTBEAT = 0x04
+    CONFIG_UPDATE = 0x05
+    RISK_CHECK = 0x06
 @dataclass
 class SharedMemoryConfig:
     """Configuration for shared memory channel."""
@@ -228,9 +228,9 @@ class FlatBufferEncoder:
 # =============================================================================
 class InferenceMode(Enum):
     """AI inference execution mode."""
-    _LOCAL_ONNX = "local_onnx"  # Fast, runs on edge
-    _CLOUD_GEMINI = "cloud_gemini"  # Full capability
-    _HYBRID = "hybrid"  # Local first, cloud fallback
+    LOCAL_ONNX = "local_onnx"  # Fast, runs on edge
+    CLOUD_GEMINI = "cloud_gemini"  # Full capability
+    HYBRID = "hybrid"  # Local first, cloud fallback
 @dataclass
 class EdgeModelConfig:
     """Configuration for edge AI models."""
