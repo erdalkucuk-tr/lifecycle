@@ -268,6 +268,21 @@ from internal.orm.config_tables import (
     ConfigValidationRuleTable,
     DNALockTable,
 )
+from internal.orm.missing_tables import (
+    AnalysisHistoryTable,
+    TradeExecutionTable,
+    BotDecisionLogTable,
+    AuditLogTable,
+    TransactionInboxTable,
+    SystemSettingTable,
+    SymbolIndicatorConfigTable,
+    SocialProfileTable,
+    CopyTradeRelationTable,
+    StrategyMarketplaceItemTable,
+    StrategySubscriptionTable,
+    ActivePositionTable,
+    OrderHistoryTable,
+)
 # ------------------------------------------------------------------------------
 # EXPORTS
 # ------------------------------------------------------------------------------
@@ -295,4 +310,18 @@ __all__ = [
     "UserConfigOverrideTable",
     "ConfigValidationRuleTable",
     "DNALockTable",
+    # Restored Tables
+    "AnalysisHistoryTable",
+    "TradeExecutionTable",
+    "BotDecisionLogTable",
+    "AuditLogTable",
+    "TransactionInboxTable",
+    "SystemSettingTable",
+    "SymbolIndicatorConfigTable",
+    "SocialProfileTable",
+    "CopyTradeRelationTable",
+    "StrategyMarketplaceItemTable",
+    "StrategySubscriptionTable",
+    "ActivePositionTable",
+    "OrderHistoryTable",
 ]
