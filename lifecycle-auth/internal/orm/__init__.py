@@ -256,6 +256,27 @@ class LedgerTable(Base):
         {"extend_existing": True},
     )
 # ------------------------------------------------------------------------------
+# AUDIT AND SECURITY TABLES
+# ------------------------------------------------------------------------------
+class AuditLogTable(Base):
+    """Sistem genelinde audit logları"""
+    __tablename__ = "audit_logs"
+    __table_args__ = {"extend_existing": True}
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    admin_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    action = Column(String, nullable=False, index=True)
+    resource_type = Column(String, nullable=True, index=True)
+    resource_id = Column(String, nullable=True)
+    details = Column(Text, nullable=True)  # JSON
+    ip_address = Column(String, nullable=True)
+    user_agent = Column(String, nullable=True)
+    status = Column(String, default="SUCCESS")
+    error_message = Column(Text, nullable=True)
+    timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+# ------------------------------------------------------------------------------
 # CONFIG TABLES - Merkezi Parametre Yönetimi
 # ------------------------------------------------------------------------------
 from internal.orm.config_tables import (
@@ -288,6 +309,7 @@ __all__ = [
     "OrderTable",
     "PortfolioTable",
     "LedgerTable",
+    "AuditLogTable",
     # Config Tables
     "ConfigParameterTable",
     "ConfigAuditLogTable",

@@ -12,6 +12,11 @@ import os
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from sqlalchemy import select, desc
+from internal.config import get_redis_url, REDIS_CHANNELS
+from internal.database import get_db_context
+from internal.orm import AuditLogTable
+from internal.redis_utils import get_redis_client
 _REDIS_URL = get_redis_url()
 REDIS_CHANNEL_AUDIT_LOGS = REDIS_CHANNELS["AUDIT_LOGS"]
 REDIS_CHANNEL_USER_UPDATES = REDIS_CHANNELS["USER_UPDATES"]
