@@ -1,0 +1,32 @@
+# Lifecycle Sovereign OS - SEO Restrictions
+# Only homepage (/) is indexable, all other pages blocked
+
+User-agent: *
+Disallow: /
+Allow: /$
+
+# Explicitly block common paths
+Disallow: /dashboard
+Disallow: /trading
+Disallow: /portfolio
+Disallow: /settings
+Disallow: /admin
+Disallow: /api
+Disallow: /auth
+Disallow: /login
+Disallow: /register
+Disallow: /wallet
+Disallow: /market
+Disallow: /signals
+Disallow: /bots
+Disallow: /copy-trading
+Disallow: /defi
+Disallow: /social
+Disallow: /billing
+Disallow: /profile
+Disallow: /notifications
+Disallow: /landing
+Disallow: /_next
+Disallow: /static
+
+Sitemap: https://lifecycle.tr/sitemap.xml

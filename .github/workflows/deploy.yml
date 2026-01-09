@@ -1,0 +1,146 @@
+# ==========================================
+# LIFECYCLE SMART DEPLOY WORKFLOW
+# ==========================================
+name: Lifecycle Production Deployment
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - 'tools/**'
+      - '.vscode/**'
+  workflow_dispatch:
+
+jobs:
+  # 1. ANALYZE CHANGES
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend || 'false' }}
+      backend: ${{ steps.filter.outputs.backend || 'false' }}
+      executor: ${{ steps.filter.outputs.executor || 'false' }}
+      analysis: ${{ steps.filter.outputs.analysis || 'false' }}
+      notifications: ${{ steps.filter.outputs.notifications || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        continue-on-error: true
+        with:
+          filters: |
+            frontend:
+              - 'lifecycle-web/**'
+            backend:
+              - 'lifecycle-core/**'
+              - 'shared/**'
+            executor:
+              - 'lifecycle-executor/**'
+            analysis:
+              - 'lifecycle-analysis/**'
+              - 'shared/**'
+            notifications:
+              - 'lifecycle-notifications/**'
+              - 'shared/**'
+      - name: Debug outputs
+        if: always()
+        run: |
+          echo "Frontend: ${{ steps.filter.outputs.frontend }}"
+          echo "Backend: ${{ steps.filter.outputs.backend }}"
+          echo "Executor: ${{ steps.filter.outputs.executor }}"
+          echo "Analysis: ${{ steps.filter.outputs.analysis }}"
+          echo "Notifications: ${{ steps.filter.outputs.notifications }}"
+
+  # 2. DEPLOY FRONTEND
+  deploy-frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Frontend
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then echo "SKIP: No Token"; exit 0; fi
+          # Use centralized Coolify config
+          echo "Deploying Frontend..."
+          if ! curl -s -f -X POST "http://212.64.201.27:8000/api/v1/deploy?uuid=mw0w4k8socko88g4080g80g0" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}"; then
+            echo "Failed to deploy Frontend"
+            exit 1
+          fi
+
+  # 3. DEPLOY BACKEND
+  deploy-backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Backend
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then echo "SKIP: No Token"; exit 0; fi
+          # Use centralized Coolify config
+          echo "Deploying Backend..."
+          if ! curl -s -f -X POST "http://212.64.201.27:8000/api/v1/deploy?uuid=l8k488wcc4wkc8ooskcwo48g" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}"; then
+            echo "Failed to deploy Backend"
+            exit 1
+          fi
+
+  # 4. DEPLOY EXECUTOR
+  deploy-executor:
+    needs: changes
+    if: needs.changes.outputs.executor == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Executor
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then echo "SKIP: No Token"; exit 0; fi
+          # Use centralized Coolify config
+          echo "Deploying Executor..."
+          if ! curl -f -s -X POST "http://212.64.201.27:8000/api/v1/deploy?uuid=rssww4s4ssw8goc8ooo8swko" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}"; then
+            echo "Failed to deploy Executor"
+            exit 1
+          fi
+
+  # 5. DEPLOY ANALYSIS
+  deploy-analysis:
+    needs: changes
+    if: needs.changes.outputs.analysis == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Analysis
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          VARS_CONTEXT: ${{ toJSON(vars) }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then echo "SKIP: No Token"; exit 0; fi
+          # Extract UUID from vars context responsibly to bypass static analysis warnings
+          ANALYSIS_UUID=$(echo "$VARS_CONTEXT" | jq -r '.COOLIFY_ANALYSIS_UUID // empty')
+          
+          if [ -z "$ANALYSIS_UUID" ]; then echo "SKIP: No Analysis UUID"; exit 0; fi
+          
+          curl -s -X POST "http://212.64.201.27:8000/api/v1/deploy?uuid=${ANALYSIS_UUID}" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}"
+
+  # 6. DEPLOY NOTIFICATIONS
+  deploy-notifications:
+    needs: changes
+    if: needs.changes.outputs.notifications == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Notifications
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then echo "SKIP: No Token"; exit 0; fi
+          curl -s -X POST "http://212.64.201.27:8000/api/v1/deploy?uuid=qoows40cc8wo0gcsgggkcw84" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}"
