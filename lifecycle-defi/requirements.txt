@@ -42,3 +42,5 @@ pandas
 numpy
 emoji
 
+
+backoff>=2.2.0

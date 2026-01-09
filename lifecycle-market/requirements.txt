@@ -38,3 +38,5 @@ python-dotenv>=1.0.0
 pandas
 numpy
 
+
+backoff>=2.2.0
