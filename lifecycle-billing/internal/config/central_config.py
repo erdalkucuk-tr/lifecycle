@@ -1022,6 +1022,11 @@ class SubscriptionTier(str, Enum):
     BASIC = "BASIC"
     PRO = "PRO"
     ENTERPRISE = "ENTERPRISE"
+
+class BillingCycle(str, Enum):
+    MONTHLY = "monthly"
+    YEARLY = "yearly"
+
 BILLING_TIER_CONFIGS = {
     "FREE": {
         "name": "Ücretsiz",
