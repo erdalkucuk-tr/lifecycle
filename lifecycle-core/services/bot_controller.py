@@ -707,3 +707,6 @@ def load_bot_states_from_redis():
     except Exception as e:
         logger.error(f"Failed to load bot states from Redis: {e}")
         return False
+# Backward Compatibility Aliases
+sync_fleet_from_db = restore_states_from_db
+refresh_user_api_keys = restore_states_from_db

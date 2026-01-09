@@ -110,8 +110,8 @@ def _get_active_users():
 async def refresh_users_db():
     global _users_db
     try:
-        from services.bot_controller import sync_fleet_from_db
-        await sync_fleet_from_db()  # Discovery phase
+        from services.bot_controller import restore_states_from_db as sync_fleet
+        await sync_fleet()  # Recovery phase
         _users_db = _get_active_users()
         logger.info(
             f"👥 Sovereign Fleet Refreshed: {len(_users_db)} active combatants."
