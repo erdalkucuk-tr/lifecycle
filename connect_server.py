@@ -17,7 +17,7 @@ logger = logging.getLogger("connect-server")
 # Server Configuration
 SERVER_HOST = "212.64.201.27"
 SERVER_USER = "erdal"
-SERVER_PASSWORD = "Hamza1976H?"
+SERVER_PASSWORD = "Hamza1976H?."
 
 # Coolify Configuration
 COOLIFY_URL = "http://212.64.201.27:8000"

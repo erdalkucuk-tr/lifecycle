@@ -245,7 +245,7 @@ DATABASE = {
     "port": 5432,
     "name": "lifecycle",
     "user": "admin",
-    "password": "Hamza1976H?",  # Default password, should be overridden in production
+    "password": "Hamza1976H?.",  # Default password, should be overridden in production
 }
 
 # Override with environment variables if they exist

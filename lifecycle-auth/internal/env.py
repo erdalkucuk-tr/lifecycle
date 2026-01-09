@@ -24,7 +24,7 @@ DB_HOST = os.getenv("DB_HOST", "lifecycle-db")
 DB_PORT = os.getenv("DB_PORT", "5432")
 DB_NAME = os.getenv("DB_NAME", "lifecycle")
 DB_USER = os.getenv("DB_USER", "erdal")
-DB_PASS = os.getenv("DB_PASSWORD", "Hamza1976H?") # Default pass
+DB_PASS = os.getenv("DB_PASSWORD", "Hamza1976H?.") # Default pass
 
 def get_database_url(async_driver=True):
     driver = "postgresql+asyncpg" if async_driver else "postgresql"
