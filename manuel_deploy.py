@@ -47,7 +47,8 @@ def trigger(service_name):
         return
 
     try:
-        url = f"{COOLIFY_URL}?uuid={uuid}"
+        url = f"{COOLIFY_URL}?uuid={uuid}&force=true"
+
         req = urllib.request.Request(url, method="GET")
         req.add_header("Authorization", f"Bearer {token}")
         
