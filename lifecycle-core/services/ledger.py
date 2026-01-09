@@ -1,16 +1,20 @@
-from decimal import Decimal
+import os
+import sys
 import asyncio
 import json
 import logging
+from decimal import Decimal
+from sqlalchemy import select
+
+# Standing local imports
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from internal.redis_utils import get_redis_client
+from internal.database import AsyncSessionLocal
+from internal.orm import UserTable, LedgerTable
+from internal.models import ExecutionReport, OrderSide
+
 logger = logging.getLogger("ledger")
-async def get_redis_connection(redis_url: str):
-    return await get_redis_client()
-async def start_ledger_listener(redis_url: str): # TODO: Refactor (too complex/long)
-# TODO: Refactor - Function too long (116 lines). Extract helper functions from start_ledger_listener()
-# TODO: Refactor - Function too long (115 lines). Extract helper functions from start_ledger_listener()
-# TODO: Refactor - Function too long (114 lines). Extract helper functions from start_ledger_listener()
-# TODO: Refactor - Function too long (113 lines). Extract helper functions from start_ledger_listener()
-# TODO: Refactor - Function too long (112 lines). Extract helper functions from start_ledger_listener()
+async def start_ledger_listener(redis_url: str):
     """Start ledger listener with automatic reconnection"""
     while True:
         try:

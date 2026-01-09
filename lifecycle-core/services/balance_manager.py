@@ -2,13 +2,22 @@ from decimal import Decimal # TODO: Clean up frustration markers
 """
 Balance Manager Service
 Manages balance calculations with 1/3 reserve and 2/3 usable rule.
-All calculations use Decimal with 18 precision for financial safety.
 Requirements: 7.1, 7.2, 7.3, 7.4
 """
 from typing import Tuple
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from decimal import Decimal, ROUND_DOWN
+
+# Standardize sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
+from internal.config import TRADING_THRESHOLDS
+# Try to import financial safety service, avoid circular import if possible
+try:
+    from services.financial_safety import financial_safety_service
+except ImportError:
+    financial_safety_service = None
 class BalanceManager:
     """
     Manages balance calculations with 1/3 reserve and 2/3 usable rule.
@@ -45,14 +54,14 @@ class BalanceManager:
         # from constants import RESERVE_BALANCE_PCT (REMOVED)
         # Use provided pct or default from class constant
         self._reserve_pct = (
-            reserve_pct if reserve_pct is not None else self.RESERVE_BALANCE_PCT
+            reserve_pct if reserve_pct is not None else self._RESERVE_BALANCE_PCT
         )
         # Calculate ratios
         self.reserve_ratio = Decimal(str(self._reserve_pct)) / Decimal("100")
         self.usable_ratio = Decimal("1.0") - self.reserve_ratio
         self._total_balance = total_balance
         self.max_positions = (
-            max_positions if max_positions is not None else self.MAX_POSITIONS
+            max_positions if max_positions is not None else self._MAX_POSITIONS
         )
     @property
     def total_balance(self) -> Decimal:

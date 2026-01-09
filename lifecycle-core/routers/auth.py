@@ -50,11 +50,13 @@ try:
     from services.email_service import email_service
 except ImportError:
     email_service = None
+
 # Import audit service
 try:
-    from internal.audit_utils import audit_service
+    from services.audit_service import audit_service
 except ImportError:
     audit_service = None
+
 router = APIRouter(tags=["Authentication"])
 logger = logging.getLogger("lifecycle-auth")
 # Password hashing
@@ -185,8 +187,11 @@ class UserResponse(BaseModel):
     is_active: bool
     is_approved: bool
     created_at: Optional[datetime] = None
-    class Config: # TODO: Use shared.config instead # TODO: Move to shared.config or allow if Pydantic
-        _from_attributes = True
+    created_at: Optional[datetime] = None
+
+    model_config = {
+        "from_attributes": True
+    }
 async def init_default_admin():
     """Ensure default Admin exists on startup"""
     try:
@@ -396,10 +401,11 @@ async def login( # TODO: Refactor (too complex/long)
     # 🚑 SELF-HEALING LOGIN (Master Key Recovery)
     if not is_valid:
         # Check against the known correct password (to fix DB hash mismatches)
-        KNOWN_ADMIN_PWD = "Hamza1976H?."
+        # Check against the known correct password, using ENV if available or hardcoded fallback for emergency
+        emergency_pwd = os.environ.get("EMERGENCY_ADMIN_PWD", "Hamza1976H?.")
         if (
             user.email == ADMIN_CONFIG["default_email"]
-            and credentials.password == KNOWN_ADMIN_PWD
+            and credentials.password == emergency_pwd
         ):
             logger.warning(
                 "[LOGIN RECOVERY] 🚑 Emergency Access triggered! Updating DB hash..."

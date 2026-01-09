@@ -32,8 +32,7 @@ const nextConfig = {
     // Compression
     compress: true,
 
-    // Turbopack config (Next.js 16+)
-    turbopack: {},
+
 
     // Security headers
     async headers() {
@@ -72,8 +71,8 @@ const nextConfig = {
 
     // API Rewrites - Proxy to backend
     async rewrites() {
-        // Use INTERNAL_API_URL for docker-to-docker communication
-        const backendUrl = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://core:8000';
+        // Gateway is the entry point for all services
+        const backendUrl = process.env.INTERNAL_API_URL || 'http://lifecycle-gateway:8080';
 
         return [
             {
@@ -122,7 +121,7 @@ const nextConfig = {
 
     // Experimental features
     experimental: {
-        optimizePackageImports: ['lucide-react'],
+        // optimizePackageImports: ['lucide-react'],
     },
 };
 

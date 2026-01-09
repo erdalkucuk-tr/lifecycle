@@ -1,19 +1,26 @@
-from decimal import Decimal
-from fastapi import APIRouter
-import hmac
-import hashlib
 import os
 import sys
 import json
 import time
 import uuid
 import logging
+from typing import Optional
+from decimal import Decimal
+import hmac
+import hashlib
+
+from fastapi import APIRouter, Request, Header, HTTPException, Depends
+
+# Standardize sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+
+from internal.config import get_redis_url, GOOGLE_AI_KEY
+from internal.redis_utils import get_redis_client
+from internal.models import GoogleAISignal, EngineSignal, OrderSide, OrderType
+
 router = APIRouter(prefix="/api/v1/hooks", tags=["hooks"])
 logger = logging.getLogger("webhook")
-# =============================================================================
-# CENTRAL CONFIGURATION INTEGRATION
-# =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 _REDIS_URL = get_redis_url()
 GOOGLE_AI_SECRET = GOOGLE_AI_KEY
 # Helper to verify HMAC

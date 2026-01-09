@@ -15,6 +15,17 @@ import asyncio
 import logging
 import random
 import time
+import sys
+import os
+
+# Standardize sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+
+from internal.models import AIEPrediction
+from internal.database import AsyncSessionLocal
+from internal.alerting.enterprise_alerting import Alert, AlertSeverity, AlertStatus
+from internal.remediation.auto_remediator import remediator
+
 logger = logging.getLogger("adaptive-intelligence")
 @dataclass
 class SystemHealthProfile:

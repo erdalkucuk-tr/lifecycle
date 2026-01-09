@@ -1,4 +1,4 @@
-from decimal import Decimal # TODO: Clean up frustration markers
+from decimal import Decimal
 from pydantic import BaseModel, Field, field_serializer
 # =============================================================================
 # SHARED MODELS MODULE - Merkezi Model Tanımları
@@ -45,16 +45,14 @@ class UserRole(str, Enum):
 # BASE RESPONSE MODELS - Tüm API yanıtları için
 # ------------------------------------------------------------------------------
 class APIResponse(BaseModel):
-    class Config:
-        orm_mode = True
+    model_config = {"from_attributes": True}
     """Standart API response format"""
     success: bool
     message: str
     data: Optional[Any] = None
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 class ErrorResponse(BaseModel):
-    class Config:
-        orm_mode = True
+    model_config = {"from_attributes": True}
     """Standart error response format"""
     success: bool = False
     error: str
@@ -62,8 +60,7 @@ class ErrorResponse(BaseModel):
     details: Optional[Dict[str, Any]] = None
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 class PaginatedResponse(BaseModel):
-    class Config:
-        orm_mode = True
+    model_config = {"from_attributes": True}
     """Standart paginated response format"""
     success: bool = True
     data: List[Any]
@@ -90,17 +87,52 @@ class TokenData(BaseModel):
     user_id: Optional[int] = None
     email: Optional[str] = None
     role: Optional[UserRole] = UserRole.USER
-    is_approved: bool = False # FIXME: Use Decimal() for Finance
+    is_approved: bool = False
     exp: Optional[int] = None
 # ------------------------------------------------------------------------------
 # COMMON FIELD VALIDATORS
 # ------------------------------------------------------------------------------
 class DecimalField:
-    """Decimal field with proper serialization""" # FIXME: Use Decimal() for Finance
+    """Decimal field with proper serialization"""
     @field_serializer("price", "amount", "quantity", "total", when_used="json")
     def serialize_decimal(self, value: Decimal) -> float:
         """Automated docstring for serialize_decimal."""
-        return float(value) if value is not None else 0.0 # FIXME: Use Decimal() for Finance
+        return float(value) if value is not None else 0.0
+
+class GoogleAISignal(BaseModel):
+    """Signal received from Google AI via Webhook."""
+    signal_id: str
+    symbol: str  # e.g. BTCUSDT
+    action: str  # BUY or SELL
+    price: Optional[float] = None  # Entry price
+    sl: Optional[float] = None  # Stop Loss
+    tp: Optional[float] = None  # Take Profit
+    reason: Optional[str] = None  # AI Reasoning
+    timestamp: Optional[int] = None
+    confidence: Optional[float] = 0.0
+
+class EngineSignal(BaseModel):
+    """Standardized signal used internally by the Trading Engine."""
+    signal_id: str
+    symbol: str
+    side: OrderSide
+    order_type: OrderType = OrderType.MARKET
+    quantity: Decimal
+    price: Optional[Decimal] = None
+    confidence_score: float
+    created_at: int
+    
+class ExecutionReport(BaseModel):
+    """Standard execution report for ledger."""
+    execution_id: str
+    symbol: str
+    side: OrderSide
+    status: OrderStatus
+    filled_quantity: Decimal
+    filled_price: Decimal
+    commission: Decimal = Decimal("0")
+    commission_asset: Optional[str] = None
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
 # ------------------------------------------------------------------------------
 # EXPORTS
 # ------------------------------------------------------------------------------
@@ -130,4 +162,8 @@ __all__ = [
     "ChaosExperimentRecord",
     "RemediationEvent",
     "AIEPrediction",
+    # New Models
+    "GoogleAISignal",
+    "EngineSignal",
+    "ExecutionReport",
 ]

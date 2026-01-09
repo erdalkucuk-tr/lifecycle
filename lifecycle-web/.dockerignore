@@ -1,35 +1,37 @@
-﻿# Junk/Build Folders
-node_modules/
+﻿# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Testing
+coverage
+.nyc_output
+
+# Next.js
 .next/
-__pycache__/
-.pytest_cache/
-target/
-dist/
-build/
-bin/
-obj/
 out/
-logs/
-temp/
-data/
-venv/
-.venv/
+build/
+dist/
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Local Env Files
 .env
 .env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# Binary/Heavy Files
-*.so
-*.whl
-*.bin
-*.exe
-*.dll
-*.pyc
-*.pyo
-*.db
-*.sqlite3
