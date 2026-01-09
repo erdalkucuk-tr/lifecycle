@@ -159,6 +159,13 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
     finally:
         await session.close()
 
+# Alias for compatibility
+@asynccontextmanager
+async def get_db_context() -> AsyncGenerator[AsyncSession, None]:
+    """Alias for get_db for backward compatibility."""
+    async with get_db() as session:
+        yield session
+
 # =============================================================================
 # HEALTH CHECK
 # =============================================================================
