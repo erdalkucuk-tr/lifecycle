@@ -12,8 +12,8 @@ _local_dir = os.path.join(os.path.dirname(__file__), "..")
 if _local_dir not in sys.path:
     sys.path.insert(0, _local_dir)
 # Add shared to path for central config
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from shared.config.central_config import (
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from internal.config.central_config import (
     INDICATOR_CONFIG,
     RSI_CONFIG,
     BOLLINGER_CONFIG,

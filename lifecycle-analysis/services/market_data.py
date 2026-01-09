@@ -15,9 +15,9 @@ logger = logging.getLogger("market-data")
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from shared.config import get_redis_url, BINANCE_CONFIG
-from shared.redis_utils import get_redis_client
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from internal.config import get_redis_url, BINANCE_CONFIG
+from internal.redis_utils import get_redis_client
 
 _REDIS_URL = get_redis_url()
 _BINANCE_API = BINANCE_CONFIG["API_BASE"] + "/api/v3"

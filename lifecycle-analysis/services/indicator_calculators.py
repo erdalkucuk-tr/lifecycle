@@ -1,7 +1,7 @@
 """ # TODO: Clean up frustration markers
 Indicator Calculator Functions
 All technical indicator calculations
-Uses centralized config from shared/config/central_config.py for confidence scores
+Uses centralized config from internal/config/central_config.py for confidence scores
 """
 import logging
 import sys
@@ -11,7 +11,7 @@ _local_dir = os.path.join(os.path.dirname(__file__), "..")
 if _local_dir not in sys.path:
     sys.path.insert(0, _local_dir)
 # Add shared to path for central config
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 # Import pandas and numpy first
 import pandas as pd
@@ -21,7 +21,7 @@ import numpy as np
 from models import IndicatorResult, IndicatorSignal
 
 # Import central config for confidence scores
-from shared.config import INDICATOR_CONFIDENCE
+from internal.config import INDICATOR_CONFIDENCE
 # Confidence scores from central config
 CONF_STRONG = INDICATOR_CONFIDENCE["STRONG_BUY_SELL"]  # 0.85
 CONF_MACD_CROSS = INDICATOR_CONFIDENCE["MACD_CROSSOVER"]  # 0.80

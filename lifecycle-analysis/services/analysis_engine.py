@@ -17,8 +17,8 @@ from concurrent.futures import ProcessPoolExecutor
 _local_dir = os.path.dirname(os.path.dirname(__file__))
 if _local_dir not in sys.path:
     sys.path.insert(0, _local_dir)
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from shared.config import TRADING_THRESHOLDS, ANALYSIS_ENGINE_CONFIG
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from internal.config import TRADING_THRESHOLDS, ANALYSIS_ENGINE_CONFIG
 from models import (
     IndicatorCategory,
     IndicatorSignal,

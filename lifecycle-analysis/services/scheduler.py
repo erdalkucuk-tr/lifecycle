@@ -32,9 +32,9 @@ if _local_dir not in sys.path:
 from models import IndicatorSignal
 from services import market_data, analysis_engine
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from shared.config import (
+from internal.config import (
     get_istanbul_now,
     REDIS_CHANNELS,
     TRADING_THRESHOLDS,
@@ -139,7 +139,7 @@ def build_filters(
     df: pd.DataFrame, analysis_result, current_price: float, fg_value: int
 ) -> Dict[str, Dict[str, Any]]:
     """Build filter results for logging and decision
-    Uses centralized config values from shared/config/central_config.py:
+    Uses centralized config values from internal/config/central_config.py:
     - MIN_3H_CHANGE_PCT: Minimum 3-hour price change percentage
     - RSI_EXTREME_OVERBOUGHT: RSI extreme overbought threshold
     - RSI_EXTREME_OVERSOLD: RSI extreme oversold threshold
@@ -212,7 +212,7 @@ def calculate_sl_tp(
     current_price: Decimal, trade_side: str, df: pd.DataFrame, confidence: float
 ) -> tuple:
     """Calculate Stop Loss and Take Profit using Decimal arithmetic
-    Uses centralized config values from shared/config/central_config.py:
+    Uses centralized config values from internal/config/central_config.py:
     - DEFAULT_SL_PCT: Default stop loss percentage
     - DEFAULT_TP_PCT: Default take profit percentage
     - ELITE_TP_PCT: Elite mode (95%+ confidence) take profit percentage

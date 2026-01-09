@@ -20,8 +20,8 @@ from redis import asyncio as aioredis
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from shared.config import (
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from internal.config import (
     get_redis_url,
     BINANCE_CONFIG,
     BINANCE_STREAM_CONFIG,

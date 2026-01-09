@@ -1,11 +1,18 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-"""
-
 from dotenv import load_dotenv
+import asyncio
+import json
+import math
+import os
+import sys
+from datetime import datetime
+import pandas as pd
+
 load_dotenv()
 
+"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                    🧠 LIFECYCLE ANALYSIS MICROSERVICE                        ║
 ║                    AI-Powered Market Analysis Engine                         ║
@@ -17,56 +24,48 @@ load_dotenv()
 ║  4. Publish signals to Redis for web consumption                             ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
-# =============================================================================
-# IMPORTS
-# =============================================================================
-import asyncio
-import json
-import math
-import os
-import sys
-import importlib.util
-from datetime import datetime
-import pandas as pd
+
 # =============================================================================
 # CENTRAL CONFIGURATION & OBSERVABILITY INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from shared.config import (
+sys.path.insert(0, os.path.dirname(__file__))
+from internal.config import (
     ALLOWED_ORIGINS,
     ANALYSIS_CONFIG,
     SYSTEM_VERSION,
-    SERVICE_REGISTRY,
     get_redis_url,
+    setup_logging
 )
-from shared.utils.logging_config import setup_logging
-# Local imports - use absolute path to avoid shared.models conflict
-_models_spec = importlib.util.spec_from_file_location("local_models", os.path.join(os.path.dirname(__file__), "models.py"))
-_local_models = importlib.util.module_from_spec(_models_spec)
-_models_spec.loader.exec_module(_local_models)
-HealthResponse = _local_models.HealthResponse
-AnalysisResponse = _local_models.AnalysisResponse
-AnalysisRequest = _local_models.AnalysisRequest
-TOP_PAIRS_LIMIT = ANALYSIS_CONFIG["TOP_PAIRS_LIMIT"]
+
+# Local imports
+from models import HealthResponse, AnalysisResponse, AnalysisRequest
+
+TOP_PAIRS_LIMIT = ANALYSIS_CONFIG.get("TOP_PAIRS_LIMIT", 200)
+
 # Setup Logging
 logger = setup_logging("lifecycle-analysis")
+
 # Service imports
 from services import market_data, binance_stream, analysis_engine
 from services.indicators import INDICATOR_REGISTRY
 from services.scheduler import start_scheduler
 import redis.asyncio as aioredis
+
 REDIS_URL = get_redis_url()
+redis_client = None
+
 async def get_redis_client():
-    return await aioredis.from_url(REDIS_URL, decode_responses=True)
+    global redis_client
+    if redis_client is None:
+        redis_client = await aioredis.from_url(REDIS_URL, decode_responses=True)
+    return redis_client
+
 async def close_redis():
     global redis_client
     if redis_client:
         await redis_client.close()
         redis_client = None
-# =============================================================================
-# GLOBAL STATE
-# =============================================================================
-redis_client = None
+
 # =============================================================================
 # LIFESPAN
 # =============================================================================
@@ -82,27 +81,31 @@ async def lifespan(app: FastAPI):
     
     # USDT pairs fetch
     logger.info("📡 Fetching USDT pairs for WebSocket stream...")
-    pairs = await market_data.fetch_top_pairs(limit=TOP_PAIRS_LIMIT)
-    logger.info(f"📊 Found {len(pairs)} USDT pairs")
-    
-    # Binance WebSocket stream
-    await binance_stream.start(pairs)
-    await asyncio.sleep(3) # TODO: Extract Magic Number to Constant
-    
-    # Scheduler (autonomous analysis loop)
-    start_scheduler()
-    
-    logger.info("✅ Analysis Service Ready")
+    try:
+        pairs = await market_data.fetch_top_pairs(limit=TOP_PAIRS_LIMIT)
+        logger.info(f"📊 Found {len(pairs)} USDT pairs")
+        
+        # Binance WebSocket stream
+        await binance_stream.start(pairs)
+        await asyncio.sleep(1)
+        
+        # Scheduler (autonomous analysis loop)
+        start_scheduler()
+        
+        logger.info("✅ Analysis Service Ready")
+    except Exception as e:
+        logger.error(f"Failed to initialize service components: {e}")
     
     yield
     
     # Shutdown
     logger.info("🛑 Shutting down Analysis Service...")
-    await binance_stream.stop()
     try:
+        await binance_stream.stop()
         await close_redis()
     except Exception as e:
-        logger.error(f"Error closing Redis: {e}")
+        logger.error(f"Error during shutdown: {e}")
+
 # =============================================================================
 # APPLICATION
 # =============================================================================
@@ -112,6 +115,7 @@ app = FastAPI(
     version=SYSTEM_VERSION,
     lifespan=lifespan,
 )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -119,6 +123,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 # =============================================================================
 # ENDPOINTS
 # =============================================================================
@@ -130,14 +135,15 @@ async def health_check():
         service="lifecycle-analysis",
         timestamp=datetime.utcnow().isoformat(),
     )
+
 @app.post("/analyze", response_model=AnalysisResponse)
 async def analyze_symbol(request: AnalysisRequest):
     """Analyze a symbol with OHLCV data."""
     try:
         df = pd.DataFrame(request.candles)
-        if len(df) < 50: # TODO: Extract Magic Number to Constant
+        if len(df) < 50:
             raise HTTPException(
-                status_code=400, detail=f"Need at least 50 candles, got {len(df)}" # TODO: Extract Magic Number to Constant
+                status_code=400, detail=f"Need at least 50 candles, got {len(df)}"
             )
         
         result = await analysis_engine.analyze(
@@ -165,10 +171,11 @@ async def analyze_symbol(request: AnalysisRequest):
             ],
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) # TODO: Extract Magic Number to Constant
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logger.error(f"Analysis error for {request.symbol}: {e}")
-        raise HTTPException(status_code=500, detail="Analysis failed") # TODO: Extract Magic Number to Constant
+        raise HTTPException(status_code=500, detail="Analysis failed")
+
 @app.get("/indicators")
 async def list_indicators():
     """List all available indicators"""
@@ -192,6 +199,7 @@ async def list_indicators():
             for ind in INDICATOR_REGISTRY.values()
         ]
     }
+
 @app.get("/signals/latest")
 async def get_latest_signals():
     """Get latest analysis signals for all symbols"""
@@ -208,7 +216,8 @@ async def get_latest_signals():
         return obj
     
     try:
-        signals = await redis_client.hgetall("analysis:latest")
+        client = await get_redis_client()
+        signals = await client.hgetall("analysis:latest")
         parsed_signals = []
         for v in signals.values():
             try:
@@ -221,18 +230,21 @@ async def get_latest_signals():
     except Exception as e:
         logger.error(f"Failed to get latest signals: {e}")
         return {"signals": []}
+
 @app.get("/stats")
 async def get_stats():
     """Get analysis cycle statistics"""
     try:
-        stats = await redis_client.get("analysis:stats")
+        client = await get_redis_client()
+        stats = await client.get("analysis:stats")
         return json.loads(stats) if stats else {}
     except Exception:
         return {}
+
 # =============================================================================
 # MAIN
 # =============================================================================
 if __name__ == "__main__":
     import uvicorn
-    port = SERVICE_REGISTRY["analysis"]["port"]
-    uvicorn.run(app, host="0.0.0.0", port=port)  # nosec B104
+    # Use port 8005 to match Dockerfile
+    uvicorn.run(app, host="0.0.0.0", port=8005)

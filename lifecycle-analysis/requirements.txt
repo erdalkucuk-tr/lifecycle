@@ -2,8 +2,7 @@
 # LIFECYCLE ANALYSIS - AI Analysis Microservice
 # =============================================================================
 
-# Shared Monorepo (install with: pip install -e ../shared)
-# lifecycle-shared @ file:../shared
+# Required Libraries for Standalone Operation
 
 # Async API & Web Server
 fastapi>=0.115.0
@@ -19,6 +18,9 @@ pydantic-settings>=2.0.0
 
 # Redis
 redis>=5.0.0
+
+# Database
+asyncpg>=0.29.0
 
 # HTTP Clients
 httpx>=0.26.0
