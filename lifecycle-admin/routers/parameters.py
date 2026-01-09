@@ -2,7 +2,7 @@ from typing import Any
 from typing import Dict
 from typing import Optional
 from pydantic import BaseModel
-from fastapi import HTTPException
+from fastapi import HTTPException, APIRouter, Query, Request
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                    🏛️ LIFECYCLE PARAMETER ADMIN API                          ║
@@ -12,8 +12,8 @@ from fastapi import HTTPException
 from datetime import datetime
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from shared.config import (
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from internal.config import (
     ParameterService,
     ALL_PARAMETERS,
     PARAMETER_SUMMARY,

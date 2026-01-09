@@ -20,7 +20,7 @@ from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 try:
-    from shared.database import Base
+    from internal.database import Base
 except ImportError:
     pass  # Use local Base
 # ==============================================================================

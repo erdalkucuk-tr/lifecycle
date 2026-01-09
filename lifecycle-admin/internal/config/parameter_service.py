@@ -13,15 +13,15 @@ import hashlib
 import logging
 from typing import Dict, Any, Optional, List, Tuple
 from datetime import datetime
-from shared.database import get_db_context
-from shared.orm.config_tables import (
+from internal.database import get_db_context
+from internal.orm.config_tables import (
     ConfigParameterTable,
     ConfigAuditLogTable,
     ConfigSnapshotTable,
     UserConfigOverrideTable,
     DNALockTable,
 )
-from shared.config.parameters import (
+from internal.config.parameters import (
     ALL_PARAMETERS,
     DNA_PARAMETERS,
     get_parameter,

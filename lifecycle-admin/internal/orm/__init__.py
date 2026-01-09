@@ -17,7 +17,7 @@ from sqlalchemy import (
     Index,
     func,
 )
-from shared.database import Base
+from internal.database import Base
 import enum
 # ------------------------------------------------------------------------------
 # ENUMS - Temel enum tanımları
@@ -258,7 +258,7 @@ class LedgerTable(Base):
 # ------------------------------------------------------------------------------
 # CONFIG TABLES - Merkezi Parametre Yönetimi
 # ------------------------------------------------------------------------------
-from shared.orm.config_tables import (
+from internal.orm.config_tables import (
     ParameterCategoryEnum,
     ParameterTypeEnum,
     ConfigParameterTable,
