@@ -11,7 +11,7 @@ from datetime import timezone, datetime, timedelta
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("lifecycle-session")
 class SessionService:
     """Service for managing user sessions"""

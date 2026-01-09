@@ -23,7 +23,7 @@ from internal.config import (
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # DCA defaults from central config
 DEFAULT_SAFETY_ORDER_COUNT = DCA_BOT_CONFIG["DEFAULT_SAFETY_ORDER_COUNT"]
 DEFAULT_SAFETY_ORDER_STEP_PCT = Decimal(

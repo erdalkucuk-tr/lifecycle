@@ -5,7 +5,7 @@ import logging
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 ENCRYPTION_KEY = SECURITY_CONFIG["ENCRYPTION_KEY"]
 

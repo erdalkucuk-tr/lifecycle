@@ -17,7 +17,7 @@ from redis import asyncio as aioredis
 # =============================================================================
 # sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from shared.config import get_redis_url, REDIS_CHANNELS
+from internal.config import get_redis_url, REDIS_CHANNELS
 
 REDIS_URL = get_redis_url()
 _CENTRAL_CONFIG_LOADED = True

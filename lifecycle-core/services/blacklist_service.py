@@ -13,7 +13,7 @@ import sys
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     get_istanbul_now,
     ISTANBUL_TZ,

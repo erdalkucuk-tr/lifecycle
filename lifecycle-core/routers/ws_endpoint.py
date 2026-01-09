@@ -10,7 +10,7 @@ import logging
 import httpx  # Added httpx
 from routers.auth import decode_token
 # Merkezi konfigürasyon
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     REDIS_CHANNELS,
@@ -1237,9 +1237,9 @@ async def handle_get_analysis_filters(conn: WebSocketConnection, data: dict) -> 
         return {"success": False, "error": str(e)}
 async def handle_get_default_settings(conn: WebSocketConnection, data: dict) -> dict:
     """
-    Get default settings from central config (shared/config/central_config.py).
+    Get default settings from central config (internal/config/central_config.py).
     Frontend calls this for "Varsayılana Dön" button.
-    TEK KAYNAK: shared/config/central_config.py
+    TEK KAYNAK: internal/config/central_config.py
     """
     try:
         from internal.config.central_config import (

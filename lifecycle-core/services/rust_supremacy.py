@@ -21,7 +21,7 @@ import sys
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import TRADING_THRESHOLDS
 # Sovereign Config (Merkezi değerlerden)
 ABSOLUTE_SOVEREIGN_CONFIG = {

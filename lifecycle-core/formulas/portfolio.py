@@ -3,13 +3,13 @@ from internal.config import PORTFOLIO_CONFIG
 """
 Portfolio Allocation Formulas
 Hyper-Scalable Autonomous Allocator with Sacred Reserve focus.
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 from typing import Tuple
 import sys
 import os
 # Add shared to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Import config values
 TIER_1_MAX = Decimal(str(PORTFOLIO_CONFIG["TIER_1_MAX"]))
 TIER_2_MAX = Decimal(str(PORTFOLIO_CONFIG["TIER_2_MAX"]))

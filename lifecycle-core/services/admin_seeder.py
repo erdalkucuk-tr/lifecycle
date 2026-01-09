@@ -6,7 +6,7 @@ import os
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 ADMIN_EMAIL = ADMIN_CONFIG["default_email"]
 ADMIN_PASSWORD = ADMIN_CONFIG[os.environ.get("SECRET_KEY")]

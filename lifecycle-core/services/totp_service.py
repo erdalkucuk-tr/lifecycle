@@ -15,7 +15,7 @@ from typing import Optional, Tuple, List
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("lifecycle-2fa")
 class TwoFactorAuthService:
     """Service for managing 2FA with TOTP"""

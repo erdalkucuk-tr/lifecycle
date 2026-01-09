@@ -13,7 +13,7 @@ import re
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 def _validate_identifier(name: str, identifier_type: str = "identifier"):
     """Validate SQL identifier (table/column name) to prevent injection"""
     if not re.match(r"^[a-zA-Z_][a-zA-Z0-9_]*$", name):

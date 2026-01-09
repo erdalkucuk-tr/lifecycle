@@ -24,7 +24,7 @@ from pydantic import BaseModel
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Auto invest defaults from central config
 DEFAULT_DIP_THRESHOLD_PCT = Decimal(
     str(AUTO_INVEST_CONFIG["DEFAULT_DIP_THRESHOLD_PCT"])

@@ -17,7 +17,7 @@ from internal.orm import UserTable, UserSessionTable
 # =============================================================================
 import os
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
 logger = logging.getLogger("lifecycle-core.user-service")

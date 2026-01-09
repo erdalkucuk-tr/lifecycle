@@ -22,7 +22,7 @@ from datetime import datetime
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from enum import Enum
 from internal.config import (
     COPY_TRADING_CONFIG,

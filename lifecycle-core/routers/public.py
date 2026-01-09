@@ -8,7 +8,7 @@ import os
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     LIVE_TRADING_SAFE_MODE,
     SAFE_MODE_MAX_ORDER_USDT,

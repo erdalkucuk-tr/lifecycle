@@ -25,7 +25,7 @@ from internal.redis_utils import get_redis_client
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 _REDIS_URL = get_redis_url()
 REDIS_CHANNEL_GLOBAL_EVENTS = REDIS_CHANNELS["GLOBAL_EVENTS"]
 _REDIS_CHANNEL_USER_UPDATES = REDIS_CHANNELS["USER_UPDATES"]

@@ -25,7 +25,7 @@ from services.opportunity_manager import get_opportunity_manager
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     get_redis_url,
     SL_TP_CONFIG,

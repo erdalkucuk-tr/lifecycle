@@ -20,7 +20,7 @@ from typing import Optional, Dict, List, Any
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     STRIPE_CONFIG,
     SubscriptionTier,
@@ -169,7 +169,7 @@ class BillingService:
         if user_id in self._subscriptions:
             return self._subscriptions[user_id]
         # DB lookup disabled - using in-memory only for now
-        # TODO: Implement when SubscriptionTable is available in shared/orm
+        # TODO: Implement when SubscriptionTable is available in internal/orm
         return None
     async def create_subscription(
         self,

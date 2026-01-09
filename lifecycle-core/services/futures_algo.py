@@ -25,7 +25,7 @@ from internal.config import (
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Binance API base merkezi config'den
 _BINANCE_API_BASE = BINANCE_CONFIG["API_BASE"]
 logger = logging.getLogger("futures-algo")

@@ -3,13 +3,13 @@ from decimal import Decimal
 Scalping Engine Formulas
 Optimized for high-frequency, low-margin trades.
 "Damlaya damlaya göl olur" principle.
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 from typing import Dict
 import sys
 import os
 # Add shared to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Import config values
 from decimal import Decimal, ROUND_DOWN
 from internal.config import SCALPING_CONFIG

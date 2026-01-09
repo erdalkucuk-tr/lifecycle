@@ -18,7 +18,7 @@ import uuid
 import time
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("advanced-arbitrage")
 class ArbitrageType(str, Enum):
     _CROSS_EXCHANGE = "CROSS_EXCHANGE"  # Same asset, different exchanges

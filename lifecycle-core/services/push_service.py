@@ -12,7 +12,7 @@ from typing import Optional
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
 VAPID_PUBLIC_KEY = VAPID_CONFIG["public_key"]

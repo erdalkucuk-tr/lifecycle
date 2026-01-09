@@ -6,7 +6,7 @@ import ccxt.async_support as ccxt
 import asyncio
 import pandas as pd
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("risk_service")
 class RiskService:
     def __init__(self):

@@ -21,7 +21,7 @@ from typing import Dict, Optional, Any
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.database import get_db_context
 from internal.orm import UserTable, MarketType
 from internal.redis_utils import get_redis_client_sync

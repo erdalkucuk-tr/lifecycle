@@ -13,7 +13,7 @@ import httpx
 import json
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import TRADING_THRESHOLDS
 from internal.orm import UserTable
 from internal.database import get_db

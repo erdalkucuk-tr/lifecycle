@@ -13,7 +13,7 @@ logger = logging.getLogger("telegram")
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
 _TELEGRAM_BOT_TOKEN = TELEGRAM_CONFIG["bot_token"]

@@ -19,7 +19,7 @@ from typing import List, Dict, Optional, Literal, Any
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from enum import Enum
 from internal.config import (
     GRID_BOT_CONFIG,

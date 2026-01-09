@@ -18,7 +18,7 @@ from formulas.trading import (
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.models import OrderSide
 from internal.config import (
     TRADING_THRESHOLDS,

@@ -21,7 +21,7 @@ from datetime import datetime
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     get_binance_credentials,
     BINANCE_KEEPALIVE_CONFIG,

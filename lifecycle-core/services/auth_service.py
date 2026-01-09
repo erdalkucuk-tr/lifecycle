@@ -7,7 +7,7 @@ from jwt.exceptions import PyJWTError as JWTError
 import logging
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import SECURITY_CONFIG
 from internal.database import get_db
 from internal.orm import UserTable

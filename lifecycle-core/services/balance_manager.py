@@ -8,7 +8,7 @@ Requirements: 7.1, 7.2, 7.3, 7.4
 from typing import Tuple
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 class BalanceManager:
     """
     Manages balance calculations with 1/3 reserve and 2/3 usable rule.

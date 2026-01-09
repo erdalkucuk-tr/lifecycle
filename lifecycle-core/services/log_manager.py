@@ -14,7 +14,7 @@ from datetime import timezone, datetime
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 _REDIS_URL = get_redis_url()
 REDIS_CHANNEL_LOGS = REDIS_CHANNELS["SYSTEM_LOGS"]
 _CENTRAL_CONFIG_LOADED = True

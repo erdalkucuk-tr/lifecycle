@@ -2,7 +2,7 @@ from typing import Optional, Callable
 import time
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 class AdvancedRateLimiter:
     """
     Advanced rate limiter with multiple strategies

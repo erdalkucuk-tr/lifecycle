@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("rate-limit")
 # Redis is assumed available in this environment
 REDIS_AVAILABLE = True

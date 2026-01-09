@@ -12,7 +12,7 @@ import statistics
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import PERFORMANCE_CONFIG, get_istanbul_now
 DEFAULT_INITIAL_BALANCE = PERFORMANCE_CONFIG["DEFAULT_INITIAL_BALANCE"]
 logger = logging.getLogger("performance-service")

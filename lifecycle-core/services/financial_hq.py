@@ -14,7 +14,7 @@ from typing import Dict, Any
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import TRADING_THRESHOLDS
 # Sovereign Config (Merkezi değerlerden)
 GOAL_CONFIG = {

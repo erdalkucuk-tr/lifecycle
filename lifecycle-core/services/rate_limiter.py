@@ -3,11 +3,11 @@ from typing import Tuple
 from decimal import Decimal
 """
 Enterprise Rate Limiter Service - Redis-backed Rate Limiting
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 import os
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import time
 import asyncio
 import logging

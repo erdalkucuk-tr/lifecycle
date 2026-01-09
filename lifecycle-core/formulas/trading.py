@@ -2,13 +2,13 @@ from decimal import Decimal
 """
 Trading Mathematics Formula Page
 Comprehensive formulas for Liquidation, PnL, and ROI calculations conformant to Binance tiered maintenance standards.
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 from typing import Tuple
 import sys
 import os
 # Add shared to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Import config values
 DEFAULT_MMR = Decimal(
     str(TRADING_FORMULAS_CONFIG["MMR"])

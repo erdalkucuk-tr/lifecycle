@@ -12,7 +12,7 @@ import sys
 import time
 import psutil
 import logging
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from services.redis_service import get_redis_client
 from internal.database import get_db

@@ -1,6 +1,6 @@
 """
 LIFECYCLE-CORE CACHE UTILITIES - Shared Utils Integration
-Bu dosya artık shared/utils modülünü kullanır.
+Bu dosya artık internal/utils modülünü kullanır.
 Tüm cache işlemleri merkezi shared modül üzerinden yapılır.
 """
 

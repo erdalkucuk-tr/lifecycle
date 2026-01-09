@@ -24,7 +24,7 @@ from passlib.context import CryptContext
 # =============================================================================
 # SHARED IMPORTS
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.database import get_db, get_db_context
 from sqlalchemy.ext.asyncio import AsyncSession
 from internal.orm import UserTable, UserProfileTable

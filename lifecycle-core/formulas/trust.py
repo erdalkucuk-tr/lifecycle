@@ -2,7 +2,7 @@
 Sovereign Trust Model Formula
 A professional-grade confidence scoring system for financial signals.
 
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 
 from typing import List, Dict, Tuple
@@ -10,7 +10,7 @@ import sys
 import os
 
 # Add shared to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
 def calculate_sovereign_trust(

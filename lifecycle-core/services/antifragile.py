@@ -12,7 +12,7 @@ Core Concepts:
 2. Pattern Mining - Find recurring failure signatures
 3. Adaptive Capacity - Auto-scale and adjust based on stress
 4. Immunity Database - Never forget encountered threats
-📌 TEK KAYNAK: shared/config/central_config.py
+📌 TEK KAYNAK: internal/config/central_config.py
 """
 import asyncio
 import hashlib
@@ -23,7 +23,7 @@ import re
 # Import from central config - SINGLE SOURCE OF TRUTH
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger(__name__)
 class ThreatCategory(Enum):
     """Categories of threats."""

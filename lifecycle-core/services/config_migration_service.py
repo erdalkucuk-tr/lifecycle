@@ -12,7 +12,7 @@ import os
 import re
 from datetime import datetime
 # Standardize sys.path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("config_migration")
 class ConfigMigrationService:
     """

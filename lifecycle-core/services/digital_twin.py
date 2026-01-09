@@ -16,7 +16,7 @@ import json
 # Import central config
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger(__name__)
 class ExecutionPath(Enum):
     """Possible execution strategies."""

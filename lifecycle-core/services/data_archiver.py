@@ -5,7 +5,7 @@ import os
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("data-archiver")
 class DataArchiver:
     """

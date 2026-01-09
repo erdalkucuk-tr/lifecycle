@@ -19,7 +19,7 @@ import json
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 class EventType(str, Enum):
     """All supported WebSocket event types"""
     # Position Events

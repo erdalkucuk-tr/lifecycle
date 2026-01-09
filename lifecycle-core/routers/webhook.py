@@ -13,7 +13,7 @@ logger = logging.getLogger("webhook")
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 _REDIS_URL = get_redis_url()
 GOOGLE_AI_SECRET = GOOGLE_AI_KEY
 # Helper to verify HMAC

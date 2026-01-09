@@ -8,20 +8,20 @@ Implements:
 2. Absolute Real-time: SSE/WSS Only (No REST)
 3. Rust Immutable Laws: Hardcoded Financial Physics
 "The market moves in nanoseconds. So do we."
-📌 TEK KAYNAK: shared/config/central_config.py
+📌 TEK KAYNAK: internal/config/central_config.py
 """
 import asyncio
 import os
 import sys
 import logging
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger(__name__)
 # =============================================================================
 # IMMUTABLE LAWS (RUST KERNEL PHYSICS)
 # =============================================================================
 # These constants are logically linked to `src/dna_constants.rs` in Rust.
 # Any attempt to change them at runtime will be rejected by the Kernel.
-# Values from shared/config/central_config.py
+# Values from internal/config/central_config.py
 @dataclass(frozen=True)
 class FinancialLaws:
     """

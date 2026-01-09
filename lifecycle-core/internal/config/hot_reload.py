@@ -13,7 +13,7 @@ from typing import Dict, Any, Callable, Optional, Set
 logger = logging.getLogger("config-hot-reload")
 class ConfigHotReloadManager:
     """Manages hot-reloading of configuration files."""
-    def __init__(self, config_dir: str = "shared/config", check_interval: float = 5.0): # TODO: Extract Magic Number to Constant
+    def __init__(self, config_dir: str = "internal/config", check_interval: float = 5.0): # TODO: Extract Magic Number to Constant
         self.config_dir = Path(config_dir)
         self.check_interval = check_interval
         self.file_hashes: Dict[str, str] = {}

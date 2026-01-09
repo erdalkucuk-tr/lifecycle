@@ -18,7 +18,7 @@ from datetime import timezone, datetime, timedelta
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("rewards")
 # =============================================================================
 # ENUMS & MODELS

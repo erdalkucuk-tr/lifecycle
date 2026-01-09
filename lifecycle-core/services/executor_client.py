@@ -21,7 +21,7 @@ import os
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     get_redis_url,
     get_service_url,

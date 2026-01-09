@@ -12,7 +12,7 @@ from orm import AnalysisHistoryTable, BotDecisionLogTable
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import REDIS_CHANNELS, get_istanbul_now
 from internal.redis_utils import get_redis_client
 from internal.database import get_db_context

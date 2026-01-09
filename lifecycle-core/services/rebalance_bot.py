@@ -24,7 +24,7 @@ from internal.config import (
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Rebalance defaults from central config
 DEFAULT_THRESHOLD_PCT = Decimal(str(REBALANCE_CONFIG["DEFAULT_THRESHOLD_PCT"]))
 MIN_TRADE_VALUE = Decimal(str(REBALANCE_CONFIG["MIN_TRADE_VALUE"]))

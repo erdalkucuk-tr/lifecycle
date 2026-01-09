@@ -22,7 +22,7 @@ Four pillars of ultimate performance:
    60fps stream mode
    Binance Pro visual standards
 "Zero Latency. Hardware-Level Execution. GPU-Accelerated Reality."
-📌 TEK KAYNAK: shared/config/central_config.py
+📌 TEK KAYNAK: internal/config/central_config.py
 """
 import mmap
 import struct
@@ -397,7 +397,7 @@ class FinancialLocks:
     CRITICAL: These values are ALSO hard-coded in Rust.
     This class is for Python-side validation ONLY.
     The real enforcement happens in Rust's execution_bridge.rs
-    📌 TEK KAYNAK: shared/config/central_config.py
+    📌 TEK KAYNAK: internal/config/central_config.py
     "These are not settings. They are physical laws."
     """
     # === THE SACRED CONSTANTS ===

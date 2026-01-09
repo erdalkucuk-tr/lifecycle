@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 logger = logging.getLogger("temp_cleanup")
 class TempFileCleanupService:  # nosec B108
     """

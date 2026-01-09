@@ -21,7 +21,7 @@ from typing import Optional, Dict, List, Any
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 _REDIS_URL = get_redis_url()
 ALERT_THRESHOLD_PCT = WIDGET_CONFIG["ALERT_THRESHOLD_PCT"]
 logger = logging.getLogger(__name__)

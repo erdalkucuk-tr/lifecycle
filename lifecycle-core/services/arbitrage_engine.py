@@ -2,7 +2,7 @@ from typing import List
 from decimal import Decimal
 """
 Arbitrage Engine - Cross-Exchange Price Difference Scanner
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 import asyncio
 import logging
@@ -14,7 +14,7 @@ import ccxt.async_support as ccxt
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import (
     get_redis_url,
     REDIS_CHANNELS,

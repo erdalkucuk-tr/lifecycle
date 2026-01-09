@@ -23,7 +23,7 @@ from pydantic import BaseModel
 # =============================================================================
 # CENTRAL CONFIGURATION INTEGRATION
 # =============================================================================
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # Algo order defaults from central config
 DEFAULT_TWAP_DURATION = ALGO_ORDER_CONFIG["DEFAULT_TWAP_DURATION_MINUTES"]
 DEFAULT_SLICE_COUNT = ALGO_ORDER_CONFIG["DEFAULT_SLICE_COUNT"]
@@ -365,7 +365,7 @@ class AlgoOrderService:
         user_api_secret: str = None,
     ):
         """Execute a single slice."""
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
         slice_num = order.slices_completed + 1
         actual_price = price
         actual_quantity = quantity

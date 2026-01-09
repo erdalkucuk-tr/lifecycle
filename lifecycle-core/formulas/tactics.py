@@ -2,13 +2,13 @@ from enum import Enum
 """
 Sovereign Tactical Evolution Engine
 Automatically switches between trading modes based on Market Regime.
-Uses centralized config from shared/config/central_config.py
+Uses centralized config from internal/config/central_config.py
 """
 from typing import Dict, Any
 import sys
 import os
 # Add shared to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from internal.config import TACTICS_CONFIG
 class MarketRegime(Enum):
     CONSOLIDATION = "RANGE"
