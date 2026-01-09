@@ -16,6 +16,7 @@ from sqlalchemy import (
     CheckConstraint,
     Index,
     func,
+    Text,
 )
 from internal.database import Base
 import enum
