@@ -94,7 +94,7 @@ export const ENDPOINTS = {
         DUST_SWEEP: `${API_BASE_URL}/api/v1/live/dust-sweep`,
     },
     WALLET: {
-        HISTORY: `${API_BASE_URL}/api/v1/wallet/history`,
+        HISTORY: `${API_BASE_URL}/api/v1/portfolio/trades`,
     },
     AI: {
         LOGS: `${API_BASE_URL}/api/v1/ai/logs`,

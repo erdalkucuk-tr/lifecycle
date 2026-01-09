@@ -29,23 +29,23 @@ interface TradeRecord {
  * Geçmiş veriler statik olduğu için REST daha uygun
  */
 export default function TradeHistoryWidget() {
-    const { token } = useAuth();
+    const { token, user } = useAuth();
     const { tradeHistory, setTradeHistory } = useStore();
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
 
     const fetchHistory = async () => {
-        if (!token) return;
+        if (!token || !user) return;
         setLoading(true);
         try {
-            const res = await fetch(`${ENDPOINTS.WALLET.HISTORY}?limit=100`, {
+            const res = await fetch(`${ENDPOINTS.WALLET.HISTORY}/${user.id}?limit=100`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            
+
             if (res.ok) {
                 const data = await res.json();
                 const transactions = data.transactions || [];
-                
+
                 // Map to TradeRecord format
                 const trades: TradeRecord[] = transactions.map((t: any) => ({
                     symbol: t.symbol || t.asset || "UNKNOWN",
@@ -58,7 +58,7 @@ export default function TradeHistoryWidget() {
                     pnl: t.pnl || t.realized_pnl || undefined,
                     mode: "LIVE"
                 }));
-                
+
                 setTradeHistory(trades);
             }
         } catch (error) {
